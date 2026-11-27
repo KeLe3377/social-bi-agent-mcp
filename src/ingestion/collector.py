@@ -6,7 +6,8 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Optional
 from .cleaner import transform_raw_to_cleaned
-from .playwright_crawler import PlaywrightSocialCrawler, login_and_save_state
+from .mediacrawler_adapter import MediaCrawlerAdapter
+from .playwright_crawler import login_and_save_state
 
 DEFAULT_DATA_FILE = Path(__file__).resolve().parent.parent.parent / "data" / "sample_social_posts.json"
 
@@ -15,11 +16,12 @@ def collect_and_ingest_posts(
     platform: str = "xhs",
     limit: int = 10,
     target_file: Optional[Path] = None,
-    append_mode: bool = True
+    append_mode: bool = True,
+    headless: bool = False,
 ) -> Dict[str, Any]:
-    """Execute end-to-end ingestion pipeline: Playwright Scrape -> Clean HTML -> Filter Spam -> Sanitize PII -> Ingest."""
+    """Execute end-to-end ingestion pipeline: MediaCrawler -> Clean HTML -> Filter Spam -> Sanitize PII -> Ingest."""
     p_file = target_file or DEFAULT_DATA_FILE
-    crawler = PlaywrightSocialCrawler(platform=platform, headless=True)
+    crawler = MediaCrawlerAdapter(platform=platform, headless=headless)
 
     # 1. Fetch raw posts via Playwright (with graceful fallback)
     raw_posts = crawler.search(keyword=keyword, limit=limit)

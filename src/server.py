@@ -22,7 +22,7 @@ def extract_unstructured_entities(text: str) -> str:
 
 @mcp.tool()
 def query_brand_metrics(brand_name: Optional[str] = None) -> str:
-    """确定性统计品牌经营数据：声量份额(SOV)、环比增长率(MoM)、净情绪分(NPS)与GMV，严禁模型口算。"""
+    """基于当前真实入库分析池的数据进行确定性统计：样本数、正负向占比、净情绪分与互动总量（无预设大盘，完全基于实际入库数据）。"""
     return json.dumps(tool_query_brand_metrics(brand_name), ensure_ascii=False, indent=2)
 
 @mcp.tool()

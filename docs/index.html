@@ -3,183 +3,219 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Social BI Agent - 企业经营管理与社媒商业洞察智能体 (FastMCP)</title>
+  <title>Social BI Agent — 社媒商业洞察智能体 (FastMCP + MediaCrawler)</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --card-bg: #111827;
-      --card-border: #1f2937;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --accent: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --code-bg: #030712;
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --surface-alt: #f4f4f5;
+      --border: #d4d4d8;
+      --border-strong: #18181b;
+      --ink: #09090b;
+      --ink-secondary: #3f3f46;
+      --ink-muted: #71717a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      color: var(--ink);
+      line-height: 1.55;
       padding: 24px;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* Header */
     header {
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .title-group h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; color: var(--ink); }
+    .title-group p { font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
+    .badge-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .badge {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .badge.solid {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    /* Section Cards */
+    .section-block {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .section-header {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
     }
-    .title-group h1 { font-size: 24px; color: #60a5fa; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    .title-group p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
-    .badge-bar { display: flex; gap: 8px; align-items: center; }
-    .badge {
-      background: #1e293b;
-      border: 1px solid #334155;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 500;
-      color: #93c5fd;
-    }
-    .badge.success { background: #064e3b; border-color: #059669; color: #6ee7b7; }
-    .badge.warning { background: #78350f; border-color: #d97706; color: #fde68a; }
 
-    /* Controls & API Key Card */
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-    }
+    /* Forms & Buttons */
     .config-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr auto;
-      gap: 12px;
+      grid-template-columns: 2fr 1.2fr 1.4fr auto;
+      gap: 10px;
       align-items: flex-end;
     }
     @media (max-width: 800px) {
       .config-grid { grid-template-columns: 1fr; }
     }
-    label { display: block; font-size: 13px; font-weight: 600; color: #d1d5db; margin-bottom: 6px; }
-    input, select, textarea {
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-secondary); margin-bottom: 4px; }
+    input, select {
       width: 100%;
-      background: var(--code-bg);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 8px 10px;
+      font-size: 13px;
       outline: none;
-      transition: border-color 0.2s;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    input:focus, select:focus { border-color: var(--ink); }
+
     button {
       cursor: pointer;
       font-weight: 600;
-      border-radius: 8px;
-      padding: 10px 18px;
-      border: none;
-      transition: all 0.2s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 14px;
+      font-size: 13px;
+      padding: 8px 14px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      transition: opacity 0.15s;
+      white-space: nowrap;
     }
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-danger { background: #7f1d1d; color: #fca5a5; border: 1px solid #b91c1c; }
-    .btn-danger:hover { background: #991b1b; }
-    .btn-secondary { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
-    .btn-secondary:hover { background: #334155; }
+    button:hover { opacity: 0.85; }
+    button.btn-outline {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    button.btn-outline:hover { border-color: var(--ink); background: var(--surface-alt); }
 
-    .security-note {
+    .note-line {
       font-size: 12px;
-      color: #fbbf24;
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      color: var(--ink-muted);
+      margin-top: 8px;
     }
 
-    /* Preset Scenarios */
-    .scenario-buttons {
+    /* Quick Prompt Pills */
+    .scenario-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-top: 12px;
+      margin-top: 10px;
     }
     .btn-scenario {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #93c5fd;
-      padding: 8px 12px;
-      font-size: 13px;
-      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
     }
     .btn-scenario:hover {
-      background: #2563eb;
-      color: white;
-      border-color: #3b82f6;
+      border-color: var(--ink);
+      color: var(--ink);
+      background: var(--surface-alt);
     }
 
-    /* Terminal & Chat Stream */
+    /* Monochrome Hierarchical Execution Tree */
     .terminal-container {
-      background: var(--code-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 20px;
-      min-height: 400px;
-      max-height: 700px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      padding: 18px;
+      min-height: 420px;
+      max-height: 740px;
       overflow-y: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13px;
+      font-size: 12.5px;
     }
-    .entry {
-      margin-bottom: 16px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      border-left: 4px solid #4b5563;
-      background: #0d131f;
+    .tree-node {
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: var(--bg);
     }
-    .entry.user { border-left-color: #60a5fa; background: #0c1a2e; }
-    .entry.thought { border-left-color: #a855f7; background: #1a102a; color: #d8b4fe; }
-    .entry.tool-call { border-left-color: #f59e0b; background: #1e1708; color: #fde68a; }
-    .entry.tool-result { border-left-color: #10b981; background: #071c14; color: #a7f3d0; max-height: 250px; overflow-y: auto; }
-    .entry.agent-report { border-left-color: #3b82f6; background: #0d1e38; }
-
-    .tag {
-      font-weight: 700;
-      text-transform: uppercase;
+    /* Level 0: User Request */
+    .tree-node.level-0-user {
+      border: 1.5px solid var(--ink);
+      background: var(--surface-alt);
+    }
+    /* Level 1: Agent Thought */
+    .tree-node.level-1-thought {
+      margin-left: 22px;
+      border-left: 2px solid var(--ink);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    /* Level 2: Tool Call & Result */
+    .tree-node.level-2-call {
+      margin-left: 44px;
+      border-left: 2px dashed var(--ink-muted);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .tree-node.level-2-result {
+      margin-left: 44px;
+      border-left: 2px solid var(--ink-muted);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    /* Level 0: Final Report */
+    .tree-node.level-0-final {
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      margin-top: 16px;
+    }
+    .tree-node.level-0-final .node-tag {
+      background: var(--ink);
+      color: var(--bg);
+      padding: 4px 8px;
+      margin: -10px -14px 10px -14px;
+    }
+    .node-tag {
       font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--ink);
       margin-bottom: 6px;
       display: flex;
-      align-items: center;
-      gap: 6px;
+      justify-content: space-between;
     }
+    .node-tag span.sub { color: var(--ink-muted); font-weight: 500; }
     pre {
       white-space: pre-wrap;
-      word-break: break-all;
+      word-break: break-word;
       font-family: inherit;
-    }
-    .metric-pill {
-      display: inline-block;
-      background: #1e293b;
-      padding: 2px 8px;
-      border-radius: 4px;
-      margin: 2px;
-      font-weight: 600;
-      color: #38bdf8;
+      color: var(--ink-secondary);
     }
   </style>
 </head>
@@ -187,49 +223,56 @@
   <div class="container">
     <header>
       <div class="title-group">
-        <h1>📊 Social BI Agent</h1>
-        <p>面向企业经营管理与社媒商业洞察的 Agent 交互体验站（基于 FastMCP 协议与确定性算子下沉）</p>
+        <h1>SOCIAL BI AGENT // 社媒商业洞察智能体</h1>
+        <p>Agent-Native 架构：MediaCrawler 真实采集 · ETL 清洗脱敏 · FastMCP 只读算子 · 无预设大盘</p>
       </div>
       <div class="badge-bar">
-        <span class="badge success" id="envBadge">● FastMCP Ready</span>
-        <span class="badge">反口算幻觉</span>
-        <span class="badge">非结构化抽取</span>
+        <span class="badge solid" id="envBadge">静态演示模式</span>
         <a href="https://github.com/KeLe3377/social-bi-agent-mcp" target="_blank" style="text-decoration:none;">
-          <span class="badge" style="color:#60a5fa;border-color:#3b82f6;">⭐ GitHub Repo</span>
+          <span class="badge">GitHub Repo ↗</span>
         </a>
       </div>
     </header>
 
-    <!-- Local Backend Control Bar (Visible only when running local_web.py) -->
-    <div id="localControlBar" class="card" style="display:none; padding: 12px 18px; border-left: 4px solid #10b981; background: #071915; margin-bottom: 16px;">
+    <!-- STEP 01: Local Runtime & Cookie Auth (Only shown on local server) -->
+    <div id="localControlBar" class="section-block" style="display:none;">
+      <div class="section-header">
+        <span>01 // 本地真机运行态与数据源管理 (Local Runtime)</span>
+        <span id="cookieStatusText">检测中...</span>
+      </div>
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div style="font-size:13px; color:#6ee7b7;">
-          🖥️ <strong>已连接本地 Python 真机后端</strong> ｜ 分析池样本：<strong id="localPoolSize">--</strong> 条 ｜ Cookie 登录态：<span id="cookieStatusText">检测中...</span>
+        <div style="font-size:13px;">
+          当前分析池样本数：<strong id="localPoolSize">--</strong> 条
+          <span style="color:var(--ink-muted); font-size:12px; margin-left:8px;">（仅统计真实采集入库数据）</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="triggerQrLogin('xhs')">🔑 扫码登录小红书</button>
-          <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="triggerQrLogin('douyin')">🔑 扫码登录抖音</button>
-          <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="triggerQrLogin('weibo')">🔑 扫码登录微博</button>
+          <button class="btn-outline" onclick="triggerQrLogin('xhs')">扫码登录 小红书</button>
+          <button class="btn-outline" onclick="triggerQrLogin('douyin')">扫码登录 抖音</button>
+          <button class="btn-outline" onclick="triggerQrLogin('weibo')">扫码登录 微博</button>
+          <button class="btn-outline" onclick="clearLocalPool()">清空分析池</button>
         </div>
       </div>
     </div>
 
-    <!-- Configuration Card -->
-    <div class="card">
+    <!-- STEP 02: Model & API Configuration -->
+    <div class="section-block">
+      <div class="section-header">
+        <span>02 // 大模型接口配置 (Agent Brain)</span>
+        <span>支持任意 OpenAI 兼容接口</span>
+      </div>
       <div class="config-grid">
         <div>
-          <label>API Key（选填：输入后可实时真实调用 DeepSeek / OpenAI 模型）</label>
+          <label>API Key（留空则运行界面交互演示；填写后由真实模型自主决策）</label>
           <input type="password" id="apiKeyInput" placeholder="sk-..." autocomplete="off">
         </div>
         <div>
-          <label>模型名称 (Model，支持任意输入)</label>
-          <input type="text" id="modelSelect" list="modelSuggestions" value="deepseek-chat" placeholder="如 deepseek-chat, gpt-4o 等">
+          <label>模型名称 (支持任意输入)</label>
+          <input type="text" id="modelSelect" list="modelSuggestions" value="deepseek-chat" placeholder="如 deepseek-chat">
           <datalist id="modelSuggestions">
-            <option value="deepseek-chat">deepseek-chat (V3)</option>
-            <option value="deepseek-reasoner">deepseek-reasoner (R1)</option>
-            <option value="gpt-4o">gpt-4o</option>
-            <option value="gpt-4o-mini">gpt-4o-mini</option>
-            <option value="Qwen/Qwen2.5-72B-Instruct">Qwen2.5-72B</option>
+            <option value="deepseek-chat">
+            <option value="deepseek-reasoner">
+            <option value="gpt-4o">
+            <option value="Qwen/Qwen2.5-72B-Instruct">
           </datalist>
         </div>
         <div>
@@ -237,78 +280,58 @@
           <input type="text" id="baseUrlInput" value="https://api.deepseek.com">
         </div>
         <div>
-          <button class="btn-danger" id="clearKeyBtn" title="一键清除浏览器本地存储的 Key">🗑️ 清除Key</button>
+          <button class="btn-outline" id="clearKeyBtn">清除 Key</button>
         </div>
       </div>
-      <div class="security-note">
-        🔒 <b>隐私保护提示</b>：Key 仅留存于本地浏览器内存中，绝不上报任何中转服务器。支持无需配置 Key 直接点击下方典型案例一键演示！试用后建议在供应商后台及时吊销。
-      </div>
-
-      <!-- Quick Action Scenarios -->
-      <div style="margin-top: 16px;">
-        <label>🎯 典型企业商业分析场景（点击快速载入并触发 ReAct 推理）：</label>
-        <div class="scenario-buttons">
-          <button class="btn-scenario" data-prompt="请全面统计美妆大盘中【珀澜】与竞品【欧韵】的声量份额(SOV)、环比增长与净好感度，核实是否存在数据口算幻觉。">
-            📈 1. 经营数据总览 (SOV/环比/净好感度)
-          </button>
-          <button class="btn-scenario" data-prompt="对社媒关于竞品【欧韵】的负面吐槽进行聚类归因，找出退货和差评的核心槽点并提供证据。">
-            🔍 2. 竞品口碑槽点聚类 (搓泥/客服不响应)
-          </button>
-          <button class="btn-scenario" data-prompt="分析这篇社媒笔记并进行实体消歧：'家人们珀澜小绿瓶救命！退红绝了水状不粘腻，就是滴管包装反人类'，提取标准SKU与维度。">
-            🏷️ 3. 非结构化实体消歧与维度提取
-          </button>
-          <button class="btn-scenario" data-prompt="综合珀澜与欧韵的经营指标与口碑槽点，输出一份面向高管的'双十一大促定价与包装改进'商业诊断建议。">
-            📑 4. 商业决策建议生成 (综合诊断)
-          </button>
-          <button class="btn-scenario" data-prompt="综合排查品牌【珀澜】的口碑。如果现有样本不足以支撑诊断，请自主调用采集工具抓取最新公开讨论，清洗过滤垃圾广告后再做综合决策。">
-            🤖 5. Agent 自主决策：样本不足时自主采集与清洗
-          </button>
-        </div>
+      <div class="note-line">
+        Key 仅存于当前浏览器本地内存，不上报任何第三方服务器。试用后建议在供应商后台及时吊销。
       </div>
     </div>
 
-    <!-- User Input & Run -->
-    <div class="card" style="padding: 14px 20px;">
+    <!-- STEP 03: Agent Prompt Input -->
+    <div class="section-block">
+      <div class="section-header">
+        <span>03 // 任务下发 (Agent Native Prompt)</span>
+        <span>由 Agent 自主判断何时采集、清洗与统计</span>
+      </div>
       <div style="display:flex; gap:10px;">
-        <input type="text" id="userPromptInput" placeholder="输入商业分析指令，或点击上方典型场景..." style="flex:1;">
-        <button class="btn-primary" id="runAgentBtn">🚀 执行 Agent 排查</button>
+        <input type="text" id="userPromptInput" placeholder="输入分析目标，例如：用小红书采集【森马】最新 5 条讨论，过滤广告后分析口碑与槽点..." style="flex:1;">
+        <button id="runAgentBtn">执行任务</button>
+      </div>
+      <div class="scenario-row">
+        <button class="btn-scenario" data-prompt="请调用 ingest_social_posts 采集【森马】在小红书的最新 5 条讨论，清洗过滤广告后统计当前分析池的真实情绪与槽点。">
+          1. 自主采集【森马】并分析真实口碑
+        </button>
+        <button class="btn-scenario" data-prompt="请统计当前分析池内所有已入库数据的真实样本量、平台分布与正负向情绪占比。">
+          2. 统计当前分析池真实指标
+        </button>
+        <button class="btn-scenario" data-prompt="对当前分析池的负面评论进行槽点聚类归因，列出具体问题与原始证据引用。">
+          3. 负面评价槽点聚类与证据溯源
+        </button>
+        <button class="btn-scenario" data-prompt="抽取这条评论的品牌、标准化SKU与评价维度：'珀澜小绿瓶退红绝了，但滴管包装反人类'">
+          4. 非结构化实体消歧测试
+        </button>
       </div>
     </div>
 
-    <!-- Execution Terminal -->
+    <!-- Execution Hierarchy Output -->
     <div class="terminal-container" id="terminalOutput">
-      <div class="entry">
-        <div class="tag" style="color:#9ca3af;">ℹ️ 系统就绪</div>
-        <pre>Social BI Agent MCP 仿真环境初始化完毕。
-已挂载只读工具：
-1. query_brand_metrics: 确定性统计 SOV 声量份额、环比增速与净好感度（算子下沉防口算幻觉）
-2. cluster_sentiment_aspects: 社媒口碑槽点归因（包装设计/质地肤感/客户服务）与证据抽样
-3. extract_unstructured_entities: 非结构化笔记命名实体识别、别名消歧（如 小绿瓶 -> 珀澜清爽修护精华液）
-4. search_social_posts: 原始证据帖检索与脱敏过滤（防止 Context 爆炸）
+      <div class="tree-node level-0-user">
+        <div class="node-tag"><span>[SYSTEM] 工作流层级说明</span><span class="sub">READY</span></div>
+        <pre>执行轨迹将严格按上下级树状层级展开：
 
-请点击上方场景按钮，或配置 API Key 后发起自由对话！</pre>
+[01] USER INPUT ─────────────── 用户原始业务指令
+  └─ [01.1] AGENT THOUGHT ───── 大模型自主规划（判断是否需要采集 / 清洗 / 计算）
+       ├─ [01.2] TOOL CALL ──── 调用 FastMCP 工具（MediaCrawler / 清洗 / 算子统计）
+       └─ [01.3] TOOL RESULT ── 工具返回的真实 JSON 快照（绝不混入伪造数据）
+[FINAL] AGENT SYNTHESIS ─────── 基于真实证据链生成的最终商业诊断结论</pre>
       </div>
     </div>
   </div>
 
   <script>
-    // Local Data Fixtures for Mock Execution
-    const LOCAL_METRICS = {
-      category_name: "面部护肤大盘",
-      total_category_mentions: 120000,
-      brands: [
-        { brand_name: "珀澜", mentions: 36000, prev_mentions: 30000, sov_pct: 30.0, mentions_mom_pct: 20.0, gmv_wan_cny: 420.5, gmv_mom_pct: 10.66, net_sentiment_score: 68.5, positive_ratio_pct: 78.5, negative_ratio_pct: 10.0 },
-        { brand_name: "欧韵", mentions: 48000, prev_mentions: 52000, sov_pct: 40.0, mentions_mom_pct: -7.69, gmv_wan_cny: 610.0, gmv_mom_pct: -6.15, net_sentiment_score: 46.2, positive_ratio_pct: 64.2, negative_ratio_pct: 18.0 }
-      ]
-    };
-
-    const LOCAL_CATALOG = [
-      { standard_id: "SKU-POLAN-001", standard_name: "珀澜清爽修护精华液", brand: "珀澜", aliases: ["小绿瓶", "修护精华", "清爽精华", "绿宝瓶平替"], msrp_cny: 299 },
-      { standard_id: "SKU-OUYUN-001", standard_name: "欧韵高光紧致抗老面霜", brand: "欧韵", aliases: ["大红瓶", "紧致霜", "抗老面霜", "塑颜霜"], msrp_cny: 489 }
-    ];
-
-    // Backend detection & unified tool execution
     let HAS_LOCAL_BACKEND = false;
+    let stepCounter = 0;
 
     async function refreshLocalStatus() {
       try {
@@ -317,12 +340,12 @@
           const data = await res.json();
           if (data.backend === "local_python_playwright") {
             HAS_LOCAL_BACKEND = true;
-            document.getElementById("envBadge").textContent = "● 本地真机后端 (Playwright Live)";
+            document.getElementById("envBadge").textContent = "本地真机后端 (MediaCrawler Ready)";
             document.getElementById("localControlBar").style.display = "block";
             document.getElementById("localPoolSize").textContent = data.pool_size;
             const c = data.cookies || {};
             document.getElementById("cookieStatusText").textContent =
-              `小红书(${c.xhs ? "✓" : "未登录"}) · 抖音(${c.douyin ? "✓" : "未登录"}) · 微博(${c.weibo ? "✓" : "未登录"})`;
+              `Cookie：小红书(${c.xhs ? "已登录" : "未登录"}) · 抖音(${c.douyin ? "已登录" : "未登录"}) · 微博(${c.weibo ? "已登录" : "未登录"})`;
           }
         }
       } catch (e) {
@@ -334,129 +357,55 @@
     let isLoggingIn = false;
     async function triggerQrLogin(plat) {
       if (isLoggingIn) {
-        alert("正在等待扫码登录中，请勿重复点击！");
+        alert("正在等待扫码登录中，请勿重复点击。");
         return;
       }
       isLoggingIn = true;
-      appendTerminal("🔑 启动有头浏览器扫码登录", `正在拉起 Chromium 窗口前往【${plat}】登录页，请在弹出的浏览器窗口中扫码登录（检测到登录即自动保存）...`, "thought");
+      appendNode("level-1-thought", `└─ [AUTH] 启动有头浏览器扫码登录 (${plat})`, "正在打开 Chromium 前往登录页，请完成扫码，检测到真实 Cookie 后自动保存关闭。");
       try {
         const res = await fetch(`/api/login/${plat}`, { method: "POST" });
         const data = await res.json();
-        if (data.status === "ok") {
-          appendTerminal("✅ 真实登录态已持久化", JSON.stringify(data, null, 2), "tool-result");
-        } else {
-          appendTerminal("⚠️ 未完成登录", JSON.stringify(data, null, 2), "entry");
-        }
+        appendNode("level-2-result", `└─ [AUTH RESULT]`, JSON.stringify(data, null, 2));
         refreshLocalStatus();
       } catch (e) {
-        appendTerminal("❌ 登录失败", e.message, "entry");
+        appendNode("level-2-result", `└─ [AUTH ERROR]`, e.message);
       } finally {
         isLoggingIn = false;
       }
     }
 
-    async function callBackendOrMock(fnName, fnArgs = {}) {
+    async function clearLocalPool() {
+      if (!HAS_LOCAL_BACKEND) return;
+      const res = await fetch("/api/clear_pool", { method: "POST" });
+      const data = await res.json();
+      refreshLocalStatus();
+      appendNode("level-1-thought", "└─ [POOL] 分析池已清空", `当前分析池样本数已重置为 ${data.pool_size} 条，后续仅分析全新采集入库的真实数据。`);
+    }
+
+    async function callBackendOrDemo(fnName, fnArgs = {}) {
       if (HAS_LOCAL_BACKEND) {
+        // Real local Python execution: NEVER inject fake data
         const res = await fetch(`/api/tool/${fnName}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ arguments: fnArgs })
         });
         if (!res.ok) {
-          throw new Error(`本地工具 ${fnName} 执行失败: ${res.status}`);
+          throw new Error(`本地工具 ${fnName} 执行失败 (${res.status})`);
         }
         const data = await res.json();
-        if (fnName === "ingest_social_posts") {
-          refreshLocalStatus();
-        }
+        if (fnName === "ingest_social_posts") refreshLocalStatus();
         return data;
       }
-
-      if (fnName === "query_brand_metrics") return local_query_brand_metrics(fnArgs.brand_name);
-      if (fnName === "cluster_sentiment_aspects") return local_cluster_aspects(fnArgs.brand_name, fnArgs.polarity);
-      if (fnName === "extract_unstructured_entities") return local_extract_entities(fnArgs.text);
-      if (fnName === "ingest_social_posts") return local_ingest_social_posts(fnArgs.keyword, fnArgs.platform, fnArgs.limit);
-      return {};
-    }
-
-    // Local Tool Mock Handlers (used when hosted statically on GitHub Pages)
-    function local_ingest_social_posts(keyword, platform = "微博公开流", limit = 5) {
+      // Static GitHub Pages demo fallback (only when no local backend exists)
       return {
-        target_keyword: keyword || "珀澜",
-        platform: platform,
-        scraped_count: limit,
-        spam_filtered_count: 1,
-        spam_samples: [
-          {
-            post_id: "STREAM-SPAM-01",
-            reason: "淘客导流推广",
-            snippet: `大家千万别买${keyword || "珀澜"}，加微客服领券返利群：wx_spam_9999...`
-          }
-        ],
-        ingested_count: limit - 1,
-        total_pool_size: 16,
-        pii_sanitized_count: 1
+        notice: "当前处于 GitHub Pages 纯静态预览模式，无法启动本地 MediaCrawler 无头浏览器。请在本地运行 `python -m src.local_web` 体验真实抓取。",
+        requested_tool: fnName,
+        arguments: fnArgs
       };
     }
 
-    function local_query_brand_metrics(brand_name) {
-      if (!brand_name) return LOCAL_METRICS;
-      const b = LOCAL_METRICS.brands.filter(x => x.brand_name.includes(brand_name));
-      return { category_name: LOCAL_METRICS.category_name, total_category_mentions: LOCAL_METRICS.total_category_mentions, brands: b };
-    }
-
-    function local_cluster_aspects(brand_name, polarity) {
-      if (brand_name === "欧韵") {
-        return {
-          target_brand: "欧韵",
-          target_polarity: polarity || "NEGATIVE",
-          total_complaints_analyzed: 420,
-          aspect_breakdown: [
-            { aspect: "质地肤感 (搓泥/油皮闷痘)", share_pct: 46.2, sample_proofs: ["避雷欧韵大红瓶！上脸搓泥搓到怀疑人生，而且香味刺鼻...", "质地厚重油腻，夏天千万别用会闷痘"] },
-            { aspect: "客户服务 (售后拖延/态度差)", share_pct: 35.8, sample_proofs: ["欧韵客服态度真的太差了！买的大红瓶漏液了申请换货，拖了一周不处理..."] },
-            { aspect: "价格大促 (破价伤害老客)", share_pct: 18.0, sample_proofs: ["今年双十一大促降价太狠，老客直接背刺..."] }
-          ]
-        };
-      } else {
-        return {
-          target_brand: "珀澜",
-          target_polarity: polarity || "NEGATIVE",
-          total_complaints_analyzed: 180,
-          aspect_breakdown: [
-            { aspect: "包装设计 (滴管吸不上来)", share_pct: 72.4, sample_proofs: ["小绿瓶好用是好用，但是这滴管设计真的反人类，每次用到最后三分之一都吸不上来，包装赶紧改改吧！"] },
-            { aspect: "客户服务 (发货慢)", share_pct: 27.6, sample_proofs: ["大促爆单发货稍微慢了一点..."] }
-          ]
-        };
-      }
-    }
-
-    function local_extract_entities(text) {
-      let matched_brands = [];
-      let matched_skus = [];
-      if (text.includes("珀澜") || text.includes("小绿瓶")) {
-        matched_brands.push("珀澜");
-        matched_skus.push({ matched_alias: "小绿瓶", standard_id: "SKU-POLAN-001", standard_name: "珀澜清爽修护精华液", brand: "珀澜" });
-      }
-      if (text.includes("欧韵") || text.includes("大红瓶")) {
-        matched_brands.push("欧韵");
-        matched_skus.push({ matched_alias: "大红瓶", standard_id: "SKU-OUYUN-001", standard_name: "欧韵高光紧致抗老面霜", brand: "欧韵" });
-      }
-      let aspects = [];
-      if (text.includes("退红") || text.includes("修护")) aspects.push("功效维稳");
-      if (text.includes("不粘腻") || text.includes("搓泥")) aspects.push("质地肤感");
-      if (text.includes("滴管") || text.includes("包装")) aspects.push("包装设计");
-
-      return {
-        sanitized_input: text,
-        matched_brands: matched_brands,
-        matched_skus: matched_skus,
-        detected_aspects: aspects,
-        sentiment_polarity: text.includes("救命") || text.includes("绝了") ? "POSITIVE" : "NEGATIVE",
-        has_standard_sku: matched_skus.length > 0
-      };
-    }
-
-    // Storage handling
+    // Config persistence
     const apiKeyInput = document.getElementById("apiKeyInput");
     const modelSelect = document.getElementById("modelSelect");
     const baseUrlInput = document.getElementById("baseUrlInput");
@@ -465,7 +414,6 @@
     const runAgentBtn = document.getElementById("runAgentBtn");
     const terminalOutput = document.getElementById("terminalOutput");
 
-    // Load saved settings
     if (localStorage.getItem("social_bi_key")) apiKeyInput.value = localStorage.getItem("social_bi_key");
     if (localStorage.getItem("social_bi_model")) modelSelect.value = localStorage.getItem("social_bi_model");
     if (localStorage.getItem("social_bi_url")) baseUrlInput.value = localStorage.getItem("social_bi_url");
@@ -477,10 +425,9 @@
     clearKeyBtn.addEventListener("click", () => {
       apiKeyInput.value = "";
       localStorage.removeItem("social_bi_key");
-      alert("✅ 本地 API Key 已彻底清除！如已在其他地方使用，请确保在服务商后台吊销。");
+      alert("本地 API Key 已清除。");
     });
 
-    // Preset click listeners
     document.querySelectorAll(".btn-scenario").forEach(btn => {
       btn.addEventListener("click", () => {
         userPromptInput.value = btn.getAttribute("data-prompt");
@@ -490,113 +437,87 @@
 
     runAgentBtn.addEventListener("click", () => {
       const q = userPromptInput.value.trim();
-      if (!q) {
-        alert("请输入分析指令或点击上方场景！");
-        return;
-      }
+      if (!q) return alert("请输入分析指令。");
       triggerAgentExecution(q);
     });
 
-    function appendTerminal(tag, content, typeClass = "entry") {
+    function appendNode(levelClass, tagTitle, content, subTag = "") {
       const div = document.createElement("div");
-      div.className = `entry ${typeClass}`;
-      div.innerHTML = `<div class="tag">${tag}</div><pre>${content}</pre>`;
+      div.className = `tree-node ${levelClass}`;
+      div.innerHTML = `<div class="node-tag"><span>${tagTitle}</span><span class="sub">${subTag}</span></div><pre></pre>`;
+      div.querySelector("pre").textContent = content;
       terminalOutput.appendChild(div);
       terminalOutput.scrollTop = terminalOutput.scrollHeight;
     }
 
-    async function triggerAgentExecution(prompt) {
-      appendTerminal("👤 用户指令", prompt, "user");
-      const apiKey = apiKeyInput.value.trim();
-
-      if (!apiKey) {
-        // Mode A: Simulated high-fidelity ReAct trajectory (0-friction demonstration)
-        await runMockReActTrajectory(prompt);
-      } else {
-        // Mode B: Real LLM Tool Calling loop
-        await runRealApiReAct(prompt, apiKey);
-      }
-    }
-
     async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-    async function runMockReActTrajectory(prompt) {
-      if (prompt.includes("采集") || prompt.includes("样本不足")) {
-        appendTerminal("🤔 Model Thought", "用户要求排查品牌口碑并在样本不足时自主扩充语料。我先评估当前本地分析池中【珀澜】的最新讨论覆维度，决定主动调用数据采集摄入工具 ingest_social_posts 抓取并清洗最新公开讨论。", "thought");
-        await sleep(700);
+    async function triggerAgentExecution(prompt) {
+      stepCounter += 1;
+      const prefix = String(stepCounter).padStart(2, "0");
+      appendNode("level-0-user", `[${prefix}] USER INPUT`, prompt, new Date().toLocaleTimeString());
 
-        appendTerminal("🔧 MCP Call → ingest_social_posts", JSON.stringify({ keyword: "珀澜", platform: "微博公开流", limit: 5 }, null, 2), "tool-call");
-        await sleep(600);
-
-        const ingestRes = await callBackendOrMock("ingest_social_posts", { keyword: "珀澜", platform: "xhs", limit: 5 });
-        appendTerminal("📦 MCP Result (ingest_social_posts)", JSON.stringify(ingestRes, null, 2), "tool-result");
-        await sleep(800);
-
-        appendTerminal("🤔 Model Thought", "采集清洗完成！工具成功抓取 5 条原始帖，自动拦截了垃圾广告并将脱敏后的有效舆情入库。现在我基于扩充后的数据池，调用 query_brand_metrics 与 cluster_sentiment_aspects 完成经营诊断。", "thought");
-        await sleep(700);
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        await runLocalDirectFlow(prefix, prompt);
       } else {
-        appendTerminal("🤔 Model Thought", "正在分析商业分析意图。用户需要交叉比对大盘声量份额与真实口碑数据。为避免大模型自主口算引发百分比幻觉，第一步调用后端确定的指标查询工具 query_brand_metrics({ brand_name: null }) 获取全量基线。", "thought");
-        await sleep(700);
+        await runRealApiReAct(prefix, prompt, apiKey);
       }
-
-      appendTerminal("🔧 MCP Call → query_brand_metrics", JSON.stringify({ brand_name: null }, null, 2), "tool-call");
-      await sleep(600);
-
-      const metricsResult = await callBackendOrMock("query_brand_metrics", {});
-      appendTerminal("📦 MCP Result", JSON.stringify(metricsResult, null, 2), "tool-result");
-      await sleep(800);
-
-      appendTerminal("🤔 Model Thought", "基线数据显示：珀澜虽然声量份额(30.0%)低于欧韵(40.0%)，但珀澜净好感度远高于欧韵，且珀澜 GMV 保持环比增长，欧韵则环比负增长。下一步调用 cluster_sentiment_aspects({ brand_name: '欧韵', polarity: 'NEGATIVE' }) 诊断竞品为什么出现负增长与差评反噬。", "thought");
-      await sleep(700);
-
-      appendTerminal("🔧 MCP Call → cluster_sentiment_aspects", JSON.stringify({ brand_name: "欧韵", polarity: "NEGATIVE" }, null, 2), "tool-call");
-      await sleep(600);
-
-      const ouyunComplaints = await callBackendOrMock("cluster_sentiment_aspects", { brand_name: "欧韵", polarity: "NEGATIVE" });
-      appendTerminal("📦 MCP Result", JSON.stringify(ouyunComplaints, null, 2), "tool-result");
-      await sleep(800);
-
-      appendTerminal("🤔 Model Thought", "欧韵的核心差评主要集中在'质地搓泥/油皮闷痘'与'售后客服拖延不处理'。现在需要检查珀澜自身是否存在短板，继续调用 cluster_sentiment_aspects({ brand_name: '珀澜', polarity: 'NEGATIVE' })。", "thought");
-      await sleep(600);
-
-      appendTerminal("🔧 MCP Call → cluster_sentiment_aspects", JSON.stringify({ brand_name: "珀澜", polarity: "NEGATIVE" }, null, 2), "tool-call");
-      await sleep(500);
-
-      const polanComplaints = await callBackendOrMock("cluster_sentiment_aspects", { brand_name: "珀澜", polarity: "NEGATIVE" });
-      appendTerminal("📦 MCP Result", JSON.stringify(polanComplaints, null, 2), "tool-result");
-      await sleep(800);
-
-      // Final structured business executive report
-      const report = `📊 【商业经营诊断与行动建议简报 (Social BI Executive Report)】
-
-一、 核心经营指标与大盘地位（确定性算子计算）：
-  • 珀澜 (PoLan)：声量份额 SOV 30.0%（月总声量 36,000，环比 +20.0%），GMV 420.5 万元（环比 +10.66%），净好感度 68.5。处于健康高增态势。
-  • 欧韵 (OuYun)：声量份额 SOV 40.0%（月总声量 48,000，环比 -7.69%），GMV 610.0 万元（环比 -6.15%），净好感度 46.2。面临量价齐跌与差评困局。
-
-二、 关键槽点归因与竞品劣势分析：
-  1. 欧韵破局点：受限于'质地厚重搓泥(46.2%)'与'售后客服推诿(35.8%)'，且双十一大促深折扣导致老客口碑恶化。
-  2. 珀澜隐藏风险点：虽然功效维稳好评率高达 78.5%，但 72.4% 的负向反馈集中在【滴管包装反人类，底部精华吸不上来】。
-
-三、 双十一落地行动建议（Actionable Recommendations）：
-  1. 产品与包装迭代：加急针对小绿瓶滴管结构进行工艺改良（升级为按压泵头或内胆收缩瓶），并在商品详情页与主图直接标注'包装改良升级'，消除转化顾虑。
-  2. 进攻型营销策略：针对欧韵'搓泥、油皮踩雷'的痛点，主打珀澜'清爽水状、油敏肌不搓泥'的心智对比，抢夺欧韵流失客群。
-  3. 服务与履约保障：大促期间强化客服 3 分钟响应与破损漏液'只换不修'极速通道，筑牢口碑护城河。`;
-
-      appendTerminal("📑 Agent 经营决策简报", report, "agent-report");
     }
 
-    async function runRealApiReAct(prompt, apiKey) {
-      appendTerminal("🌐 实时 API 模式", `已连接供应商 [${baseUrlInput.value}]，正在通过 ${modelSelect.value} 发起 Tool Calling 循环...`, "thought");
-      // Define tools schema for OpenAI-compatible API
+    async function runLocalDirectFlow(prefix, prompt) {
+      if (!HAS_LOCAL_BACKEND) {
+        appendNode("level-1-thought", `└─ [${prefix}.1] 提示`, "未配置 API Key 且当前为纯静态页面。请填写 API Key 或在本地启动 `python -m src.local_web`。", "STATIC");
+        return;
+      }
+
+      // If no API key locally, execute the relevant real Python backend tool cleanly so user can inspect real output
+      appendNode("level-1-thought", `└─ [${prefix}.1] LOCAL DISPATCH (未配置模型 Key，直接调用对应真机工具)`, "正在向本地 Python 后端发起真实工具调用...");
+      let toolName = "query_brand_metrics";
+      let args = {};
+      if (prompt.includes("采集") || prompt.includes("ingest")) {
+        toolName = "ingest_social_posts";
+        const kwMatch = prompt.match(/【([^】]+)】/);
+        args = { keyword: kwMatch ? kwMatch[1] : "森马", platform: "xhs", limit: 5 };
+      } else if (prompt.includes("槽点") || prompt.includes("聚类")) {
+        toolName = "cluster_sentiment_aspects";
+        args = { polarity: "NEGATIVE" };
+      } else if (prompt.includes("抽取") || prompt.includes("消歧")) {
+        toolName = "extract_unstructured_entities";
+        args = { text: prompt };
+      }
+
+      appendNode("level-2-call", `├─ [${prefix}.2] TOOL CALL → ${toolName}`, JSON.stringify(args, null, 2));
+      const res = await callBackendOrDemo(toolName, args);
+      appendNode("level-2-result", `└─ [${prefix}.3] TOOL RESULT (${toolName})`, JSON.stringify(res, null, 2));
+    }
+
+    async function runRealApiReAct(prefix, prompt, apiKey) {
       const tools = [
         {
           type: "function",
           function: {
-            name: "query_brand_metrics",
-            description: "查询品牌经营指标：SOV声量份额、环比增速与净好感度，严格防止模型口算。",
+            name: "ingest_social_posts",
+            description: "调用 MediaCrawler 真实引擎抓取指定平台与关键词的最新讨论，清洗广告并脱敏入库。",
             parameters: {
               type: "object",
-              properties: { brand_name: { type: "string", description: "品牌名称，如珀澜、欧韵" } }
+              properties: {
+                keyword: { type: "string", description: "采集关键词或品牌名" },
+                platform: { type: "string", enum: ["xhs", "dy", "wb"], description: "平台代码：xhs(小红书), dy(抖音), wb(微博)" },
+                limit: { type: "integer", description: "采集条数，建议 5-10" }
+              },
+              required: ["keyword"]
+            }
+          }
+        },
+        {
+          type: "function",
+          function: {
+            name: "query_brand_metrics",
+            description: "基于当前分析池的真实入库数据计算确定性指标（样本数、平台分布、正负向占比、净情绪分与互动总量）。",
+            parameters: {
+              type: "object",
+              properties: { brand_name: { type: "string", description: "可选，按品牌过滤" } }
             }
           }
         },
@@ -604,14 +525,28 @@
           type: "function",
           function: {
             name: "cluster_sentiment_aspects",
-            description: "聚类社媒口碑槽点/好评维度与真实证据引用。",
+            description: "对分析池内的评论进行评价维度聚类与真实证据引用。",
             parameters: {
               type: "object",
               properties: {
-                brand_name: { type: "string", description: "品牌名称" },
-                polarity: { type: "string", enum: ["POSITIVE", "NEGATIVE", "ALL"], description: "情感极性" }
-              },
-              required: ["brand_name"]
+                brand_name: { type: "string", description: "可选，品牌名称" },
+                polarity: { type: "string", enum: ["POSITIVE", "NEGATIVE", "ALL"] }
+              }
+            }
+          }
+        },
+        {
+          type: "function",
+          function: {
+            name: "search_social_posts",
+            description: "检索分析池内的原始脱敏评论。",
+            parameters: {
+              type: "object",
+              properties: {
+                brand: { type: "string" },
+                keyword: { type: "string" },
+                limit: { type: "integer" }
+              }
             }
           }
         },
@@ -619,40 +554,28 @@
           type: "function",
           function: {
             name: "extract_unstructured_entities",
-            description: "从社媒文本中抽取品牌、标准化SKU别名消歧与评价维度。",
+            description: "从单条社媒文本中抽取品牌、标准化SKU及评价维度。",
             parameters: {
               type: "object",
-              properties: { text: { type: "string", description: "输入的社媒笔记或评论" } },
+              properties: { text: { type: "string" } },
               required: ["text"]
-            }
-          }
-        },
-        {
-          type: "function",
-          function: {
-            name: "ingest_social_posts",
-            description: "触发社媒数据采集与清洗流水线：当现有样本不足或需要最新讨论时，按关键词抓取公开舆情，自动过滤垃圾广告水军并脱敏入库。",
-            parameters: {
-              type: "object",
-              properties: {
-                keyword: { type: "string", description: "采集关键词或品牌名" },
-                platform: { type: "string", description: "数据源平台，默认 微博公开流" },
-                limit: { type: "integer", description: "采集条数，默认 5" }
-              },
-              required: ["keyword"]
             }
           }
         }
       ];
 
       const messages = [
-        { role: "system", content: "你是一个专业的企业经营与社媒商业洞察 Agent (Social BI Agent)。你的核心职责是基于只读工具提供的数据给出精确的商业经营建议。严禁自主口算虚构百分比，必须调用 query_brand_metrics 和 cluster_sentiment_aspects 工具获取真值后再进行综合分析。" },
+        {
+          role: "system",
+          content: "你是一个严格基于真实工具数据的社媒商业洞察 Agent。没有任何预设大盘数据。如果分析池为空或样本不足，请自主调用 ingest_social_posts 采集真实数据；如果工具返回 0 条或失败，请如实向用户汇报工具返回的错误日志，严禁编造数据。"
+        },
         { role: "user", content: prompt }
       ];
 
       try {
-        let maxLoops = 5;
-        while (maxLoops-- > 0) {
+        let loop = 0;
+        while (loop < 6) {
+          loop += 1;
           const resp = await fetch(`${baseUrlInput.value}/chat/completions`, {
             method: "POST",
             headers: {
@@ -660,7 +583,7 @@
               "Authorization": `Bearer ${apiKey}`
             },
             body: JSON.stringify({
-              model: modelSelect.value,
+              model: modelSelect.value.trim(),
               messages: messages,
               tools: tools,
               tool_choice: "auto"
@@ -668,46 +591,40 @@
           });
 
           if (!resp.ok) {
-            const err = await resp.text();
-            throw new Error(`API 响应错误 (${resp.status}): ${err}`);
+            throw new Error(`API 错误 (${resp.status}): ${await resp.text()}`);
           }
 
           const data = await resp.json();
-          const choice = data.choices[0];
-          const msg = choice.message;
+          const msg = data.choices[0].message;
 
-          if (msg.content) {
-            appendTerminal("🤔 Model Output", msg.content, "thought");
+          if (msg.content && msg.tool_calls && msg.tool_calls.length > 0) {
+            appendNode("level-1-thought", `└─ [${prefix}.${loop}] AGENT THOUGHT`, msg.content);
           }
 
           if (msg.tool_calls && msg.tool_calls.length > 0) {
             messages.push(msg);
-            for (const toolCall of msg.tool_calls) {
-              const fnName = toolCall.function.name;
+            for (const tc of msg.tool_calls) {
+              const fnName = tc.function.name;
               let fnArgs = {};
-              try { fnArgs = JSON.parse(toolCall.function.arguments); } catch(e){}
+              try { fnArgs = JSON.parse(tc.function.arguments); } catch (e) {}
 
-              appendTerminal(`🔧 MCP Call → ${fnName}`, JSON.stringify(fnArgs, null, 2), "tool-call");
-
-              // Execute local backend tool or static mock
-              let toolRes = await callBackendOrMock(fnName, fnArgs);
-
-              appendTerminal(`📦 MCP Result (${fnName})`, JSON.stringify(toolRes, null, 2), "tool-result");
+              appendNode("level-2-call", `├─ [${prefix}.${loop}] TOOL CALL → ${fnName}`, JSON.stringify(fnArgs, null, 2));
+              const toolRes = await callBackendOrDemo(fnName, fnArgs);
+              appendNode("level-2-result", `└─ [${prefix}.${loop}] TOOL RESULT (${fnName})`, JSON.stringify(toolRes, null, 2));
 
               messages.push({
                 role: "tool",
-                tool_call_id: toolCall.id,
+                tool_call_id: tc.id,
                 content: JSON.stringify(toolRes)
               });
             }
           } else {
-            // No more tool calls, final answer reached
-            appendTerminal("📑 Agent 最终答复", msg.content, "agent-report");
+            appendNode("level-0-final", `[FINAL] AGENT SYNTHESIS`, msg.content || "(无内容)");
             break;
           }
         }
       } catch (err) {
-        appendTerminal("❌ 执行异常", err.message, "entry");
+        appendNode("level-0-final", `[ERROR] 执行中断`, err.message);
       }
     }
   </script>

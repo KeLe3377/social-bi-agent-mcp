@@ -84,6 +84,14 @@ def trigger_login(platform: str):
         }
     return {"status": "ok", "platform": plat, "cookie_file": str(saved_path)}
 
+@app.post("/api/clear_pool")
+def clear_pool():
+    """Clear all posts in the local analysis pool so only freshly scraped real data is analyzed."""
+    from .bi_tools import POSTS_PATH
+    POSTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    POSTS_PATH.write_text("[]", encoding="utf-8")
+    return {"status": "ok", "pool_size": 0}
+
 def main():
     print("🚀 Social BI Agent 本地真机后端启动中...")
     print("🌐 请在浏览器打开: http://127.0.0.1:8765")

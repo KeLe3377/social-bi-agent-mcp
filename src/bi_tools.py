@@ -33,56 +33,60 @@ def tool_extract_entities(text: str) -> Dict[str, Any]:
     return extract_entities_from_text(text)
 
 def tool_query_brand_metrics(brand_name: Optional[str] = None) -> Dict[str, Any]:
-    """MCP Tool: Query deterministic brand metrics including SOV (Share of Voice), MoM growth, and Net Sentiment Score.
+    """MCP Tool: Compute deterministic statistics strictly from the actual ingested social posts pool.
     
-    Computation is pushed down to backend to completely prevent model arithmetic hallucinations.
+    No hardcoded market baseline ('大盘') is used; all counts, sentiment ratios, and engagement totals
+    are computed dynamically from real/ingested posts in the pool.
     """
-    raw_data = load_brand_metrics()
-    total_market = raw_data.get("total_category_mentions", 1)
-    brands = raw_data.get("brands", [])
+    posts = load_social_posts()
+    catalog = load_catalog()
     
-    results = []
-    for b in brands:
-        mentions = b.get("mentions", 0)
-        prev_mentions = b.get("prev_mentions", 0)
-        gmv = b.get("gmv_wan_cny", 0.0)
-        prev_gmv = b.get("prev_gmv_wan_cny", 0.0)
-        pos = b.get("positive_mentions", 0)
-        neg = b.get("negative_mentions", 0)
-        
-        # Exact calculations
-        sov_pct = round((mentions / total_market) * 100, 2)
-        mentions_mom_pct = round(((mentions - prev_mentions) / prev_mentions) * 100, 2) if prev_mentions else 0.0
-        gmv_mom_pct = round(((gmv - prev_gmv) / prev_gmv) * 100, 2) if prev_gmv else 0.0
-        net_sentiment_score = round(((pos - neg) / mentions) * 100, 2) if mentions else 0.0
-        
-        item = {
-            "brand_name": b.get("brand_name"),
-            "period": raw_data.get("period"),
-            "total_mentions": mentions,
-            "sov_pct": sov_pct,
-            "mentions_mom_pct": mentions_mom_pct,
-            "gmv_wan_cny": gmv,
-            "gmv_mom_pct": gmv_mom_pct,
-            "net_sentiment_score": net_sentiment_score,
-            "positive_ratio_pct": round((pos / mentions) * 100, 2) if mentions else 0.0,
-            "negative_ratio_pct": round((neg / mentions) * 100, 2) if mentions else 0.0,
-            "avg_discount_rate": b.get("avg_discount_rate")
-        }
-        
-        if not brand_name or brand_name in b.get("brand_name", ""):
-            results.append(item)
-            
-    # Sort by SOV descending
-    results.sort(key=lambda x: x["sov_pct"], reverse=True)
-    for rank, item in enumerate(results, start=1):
-        item["sov_rank"] = rank
-        
+    matched_posts = []
+    for raw_post in posts:
+        post = sanitize_post_dict(raw_post)
+        text = post.get("raw_text", "")
+        if brand_name and brand_name not in text:
+            # Also check catalog matched brands
+            analysis = extract_entities_from_text(text, catalog)
+            if brand_name not in analysis["matched_brands"]:
+                continue
+        else:
+            analysis = extract_entities_from_text(text, catalog)
+        matched_posts.append((post, analysis))
+
+    total = len(matched_posts)
+    pos_count = sum(1 for _, a in matched_posts if a["sentiment_polarity"] == "POSITIVE")
+    neg_count = sum(1 for _, a in matched_posts if a["sentiment_polarity"] == "NEGATIVE")
+    neu_count = total - pos_count - neg_count
+
+    total_likes = sum(int(p.get("likes", 0) or 0) for p, _ in matched_posts)
+    total_collects = sum(int(p.get("collects", 0) or 0) for p, _ in matched_posts)
+    total_comments = sum(int(p.get("comments", 0) or 0) for p, _ in matched_posts)
+
+    platform_dist: Dict[str, int] = {}
+    for p, _ in matched_posts:
+        plat = p.get("platform", "未知")
+        platform_dist[plat] = platform_dist.get(plat, 0) + 1
+
     return {
-        "category_name": raw_data.get("category_name"),
-        "total_category_mentions": total_market,
-        "matched_brand_count": len(results),
-        "brands": results
+        "target_filter": brand_name or "当前分析池全部样本",
+        "total_posts_in_pool": len(posts),
+        "matched_posts_count": total,
+        "platform_distribution": platform_dist,
+        "sentiment_counts": {
+            "positive": pos_count,
+            "negative": neg_count,
+            "neutral": neu_count,
+        },
+        "positive_ratio_pct": round((pos_count / total) * 100, 2) if total else 0.0,
+        "negative_ratio_pct": round((neg_count / total) * 100, 2) if total else 0.0,
+        "net_sentiment_score": round(((pos_count - neg_count) / total) * 100, 2) if total else 0.0,
+        "engagement_totals": {
+            "likes": total_likes,
+            "collects": total_collects,
+            "comments": total_comments,
+            "total_interactions": total_likes + total_collects + total_comments,
+        },
     }
 
 def tool_cluster_sentiment_aspects(brand_name: Optional[str] = None, polarity: Optional[str] = None) -> Dict[str, Any]:
@@ -97,9 +101,9 @@ def tool_cluster_sentiment_aspects(brand_name: Optional[str] = None, polarity: O
         post = sanitize_post_dict(raw_post)
         analysis = extract_entities_from_text(post.get("raw_text", ""), catalog)
         
-        # Filter by brand if requested
+        # Filter by brand if requested (check both raw_text substring and catalog matched_brands)
         if brand_name:
-            if brand_name not in analysis["matched_brands"]:
+            if brand_name not in post.get("raw_text", "") and brand_name not in analysis["matched_brands"]:
                 continue
                 
         # Filter by polarity if requested (e.g. NEGATIVE)
@@ -152,7 +156,7 @@ def tool_search_social_posts(
         post = sanitize_post_dict(raw_post)
         analysis = extract_entities_from_text(post.get("raw_text", ""), catalog)
         
-        if brand and brand not in analysis["matched_brands"]:
+        if brand and brand not in post.get("raw_text", "") and brand not in analysis["matched_brands"]:
             continue
         if keyword and keyword not in post.get("raw_text", ""):
             continue

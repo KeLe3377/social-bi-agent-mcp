@@ -5,3 +5,4 @@ __pycache__/
 dist/
 *.egg-info/
 data/cookies/
+data/mediacrawler_raw/
