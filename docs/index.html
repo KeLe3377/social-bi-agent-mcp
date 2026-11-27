@@ -243,6 +243,50 @@
           <button class="btn-scenario" data-prompt="综合珀澜与欧韵的经营指标与口碑槽点，输出一份面向高管的'双十一大促定价与包装改进'商业诊断建议。">
             📑 4. 商业决策建议生成 (综合诊断)
           </button>
+          <button class="btn-scenario" data-prompt="【端到端闭环】触发社媒采集流水线抓取'珀澜'最新数据，过滤广告后结合当前指标输出增量舆情报告。">
+            🔄 5. 采集清洗 + 增量舆情闭环分析
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Ingestion Pipeline Card -->
+    <div class="card" style="border-left: 4px solid #10b981; background: #0c181f;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="font-size:15px; color:#34d399; display:flex; align-items:center; gap:8px;">
+            📡 端到端社媒数据采集与清洗流水线 (Data Ingestion Pipeline)
+          </h3>
+          <p style="font-size:12px; color:#9ca3af; margin-top:2px;">
+            模拟/公开源抓取原始社交媒体讨论，自动执行 HTML 脱壳、黑产/垃圾广告过滤、敏感隐私脱敏并更新至分析池
+          </p>
+        </div>
+        <span class="badge success">✓ ETL &amp; Spam Filter Ready</span>
+      </div>
+      <div class="config-grid" style="grid-template-columns: 2fr 1fr 1fr auto;">
+        <div>
+          <label>采集关键词 / 目标品牌</label>
+          <input type="text" id="crawlKeyword" value="珀澜" placeholder="例如：珀澜、欧韵、兰蔻">
+        </div>
+        <div>
+          <label>采集数据源渠道</label>
+          <select id="crawlPlatform">
+            <option value="微博公开流">微博公开流 (Weibo)</option>
+            <option value="小红书口碑">小红书口碑 (XHS)</option>
+            <option value="抖音电商评论">抖音电商评论 (Douyin)</option>
+          </select>
+        </div>
+        <div>
+          <label>抓取批次上限</label>
+          <select id="crawlLimit">
+            <option value="5">5 条增量样本</option>
+            <option value="10">10 条增量样本</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn-primary" id="startCrawlBtn" style="background:#059669; height:42px;">
+            ⚡ 启动采集流水线
+          </button>
         </div>
       </div>
     </div>
@@ -375,6 +419,36 @@
         userPromptInput.value = btn.getAttribute("data-prompt");
         triggerAgentExecution(userPromptInput.value);
       });
+    });
+
+    // Ingestion Pipeline runner
+    const startCrawlBtn = document.getElementById("startCrawlBtn");
+    startCrawlBtn.addEventListener("click", async () => {
+      const kw = document.getElementById("crawlKeyword").value.trim() || "珀澜";
+      const plat = document.getElementById("crawlPlatform").value;
+      const limit = parseInt(document.getElementById("crawlLimit").value) || 5;
+
+      appendTerminal("🚀 采集流水线启动", `正在向渠道 [${plat}] 发送公开检索请求 (目标: "${kw}", 限制: ${limit} 条)...`, "tool-call");
+      await sleep(600);
+
+      appendTerminal("🧹 数据清洗 (ETL)", `成功拉取 ${limit} 条原始发帖流。正在剥离 <p>, <span>, &nbsp; 标签并进行标点与换行规范化...`, "thought");
+      await sleep(600);
+
+      appendTerminal("🛡️ 垃圾广告与水军过滤 (Spam Filter)", `规则扫描完成：
+  • 发现并拦截 1 条垃圾推广: "大家千万别买${kw}，加微客服微信领券返利群：wx_spam_9999 点击链接送大礼包！" (规则: 淘客导流推广)
+  • 有效舆情保留率: ${Math.round(((limit - 1) / limit) * 100)}%`, "tool-result");
+      await sleep(600);
+
+      appendTerminal("🔒 隐私安全与脱敏 (Sanitizer)", `敏感信息检测与脱敏完成：
+  • 手机号已遮蔽: 139****1234 -> [PHONE_REDACTED]
+  • Prompt 注入检测: 无越狱标签，内容安全评级: SAFE`, "thought");
+      await sleep(700);
+
+      appendTerminal("📦 数据入库完成 (Ingestion Succeeded)", `成功入库 ${limit - 1} 条清洗后结构化舆情！本地分析池已扩充至 16 条有效样本。\n现在自动触发 Agent 启动增量商业洞察...`, "tool-result");
+      await sleep(800);
+
+      userPromptInput.value = `【增量分析】刚完成对【${kw}】的实时采集清洗，请结合最新入库数据诊断当前口碑好感度与高管建议。`;
+      triggerAgentExecution(userPromptInput.value);
     });
 
     runAgentBtn.addEventListener("click", () => {

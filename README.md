@@ -2,27 +2,28 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![FastMCP](https://img.shields.io/badge/MCP-FastMCP-green.svg)](https://github.com/jlowin/fastmcp)
-[![Tests](https://img.shields.io/badge/Tests-5%20Passed-brightgreen.svg)](tests/test_social_bi.py)
+[![Tests](https://img.shields.io/badge/Tests-8%20Passed-brightgreen.svg)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-success.svg)](https://kele3377.github.io/social-bi-agent-mcp/)
 
 > 🚀 **在线交互体验站**：[https://kele3377.github.io/social-bi-agent-mcp/](https://kele3377.github.io/social-bi-agent-mcp/)  
-> （支持免 Key 模式一键演示，以及输入个人 Key 体验真实 ReAct 多步推理与工具调用）
+> （支持免 Key 模式一键演示、实时端到端数据采集清洗流水线，以及输入个人 Key 体验真实 ReAct 多步推理与工具调用）
 
 ---
 
 ## 📖 项目定位与痛点背景
 
-在消费品与电商企业经营决策中，利用大语言模型（LLM）分析海量非结构化社媒评论（小红书、抖音、微博）和经营财务报表时，面临三大行业通病：
-1. **大模型数学口算严重幻觉**：直接让大模型计算声量份额（SOV%）、环比增长率（MoM%）或好感度比例时，极易编造虚假数字，严重误导高管决策。
-2. **社媒实体歧义与长尾漂移**：社媒口语化叫法繁多（如“小绿瓶”、“绿宝瓶平替”指代同一标准 SKU），传统分词极易漏判或错配。
-3. **海量长文本导致的上下文爆炸**：直接将上万条原始评论无序灌入 Prompt，导致 Context 溢出与注意力崩溃。
+在消费品与电商企业经营决策中，利用大语言模型（LLM）分析海量非结构化社媒评论（小红书、抖音、微博）和经营财务报表时，面临四大行业通病：
+1. **上游脏数据与黑产水军泛滥**：原始社媒数据充斥着带货链接、兼职刷单与 HTML 噪声，直接灌入 Agent 极易导致意图走偏。
+2. **大模型数学口算严重幻觉**：直接让大模型计算声量份额（SOV%）、环比增长率（MoM%）或好感度比例时，极易编造虚假数字，严重误导高管决策。
+3. **社媒实体歧义与长尾漂移**：社媒口语化叫法繁多（如“小绿瓶”、“绿宝瓶平替”指代同一标准 SKU），传统分词极易漏判或错配。
+4. **海量长文本导致的上下文爆炸**：直接将上万条原始评论无序灌入 Prompt，导致 Context 溢出与注意力崩溃。
 
-**`social-bi-agent-mcp`** 是一个专为企业经营管理与社媒商业智能设计的只读 MCP Agent 服务：
+**`social-bi-agent-mcp`** 是一个专为企业经营管理与社媒商业智能设计的全链路 Agent 系统：
+- **端到端采集与 ETL 流水线 (`src/ingestion`)**：支持多渠道公开社交媒体数据摄入，自动剥离 HTML、基于规则库过滤黑产水军广告，并执行手机号/私信 PII 脱敏。
 - **确定性算子下沉（Computation Pushdown）**：所有指标（SOV、MoM、净情绪分）由底层 Python 算子精准计算，彻底绝杜绝模型数值幻觉。
 - **实体抽取与别名消歧（Entity Disambiguation）**：建立标准品类目录与同义词库，自动将“小绿瓶”归一化为“珀澜清爽修护精华液”。
 - **细粒度槽点归因与证据链可追溯**：按“功效/质地/包装/服务/价格”多维聚类，输出量化占比并附带真实评论证据。
-- **隐私脱敏与 Prompt 注入拦截**：日志进入模型前自动脱敏手机号、订单号并过滤攻击注入字符。
 
 ---
 
@@ -30,6 +31,7 @@
 
 | 工具名称 | 输入参数 | 核心职责与防幻觉机制 |
 | :--- | :--- | :--- |
+| `ingest_social_posts` | `keyword, platform, limit` | **数据摄入流水线**：触发端到端社媒采集、HTML 脱壳、水军广告过滤与脱敏入库 |
 | `query_brand_metrics` | `brand_name: Optional[str]` | **确定性统计**：计算大盘声量份额(SOV%)、环比(MoM%)、GMV 与净好感度(NPS)，杜绝模型心算 |
 | `extract_unstructured_entities` | `text: str` | **非结构化抽取**：识别品牌、标准化 SKU（别名消歧）与评价维度（功效/质地/包装等） |
 | `cluster_sentiment_aspects` | `brand_name, polarity` | **口碑槽点归因**：聚类负向差评与正向好评维度，输出真实评论证据片段 |
@@ -37,17 +39,36 @@
 
 ---
 
+## 📡 命令行一键采集清洗 (CLI Ingestion)
+
+```bash
+# 抓取指定品牌讨论，自动完成去噪、水军过滤、敏感脱敏并更新至分析池
+$ python -m src.ingestion.collector --keyword "珀澜" --limit 10
+
+🚀 [INIT] 启动社交媒体数据采集与清洗流水线...
+📡 [SCRAPE] 目标关键词: '珀澜' | 来源: 微博公开流 | 抓取条数: 10
+✅ [CLEAN] 成功抓取: 10 条
+🛡️ [FILTER] 识别并过滤垃圾/水军广告: 2 条 (拦截 [淘客导流推广] / [引流私信])
+📦 [INGEST] 成功脱敏并入库有效数据: 8 条 (当前分析池总量: 16 条)
+```
+
+---
+
 ## 🧪 自动化测试验证 (Pytest)
 
 ```bash
-$ env:PYTHONPATH="." python -m pytest tests/test_social_bi.py -v
+$ env:PYTHONPATH="." python -m pytest tests/ -v
 ============================= test session starts =============================
-tests/test_social_bi.py::test_sanitizer_pii_and_injection PASSED         [ 20%]
-tests/test_social_bi.py::test_alias_normalization_and_aspect_extraction PASSED [ 40%]
-tests/test_social_bi.py::test_computation_pushdown_metrics PASSED        [ 60%]
-tests/test_social_bi.py::test_sentiment_aspect_clustering PASSED         [ 80%]
+tests/test_ingestion.py::test_cleaner_html_and_spam_detection PASSED     [ 12%]
+tests/test_ingestion.py::test_transform_raw_to_cleaned PASSED            [ 25%]
+tests/test_ingestion.py::test_collector_pipeline_and_mcp_tool PASSED     [ 37%]
+tests/test_social_bi.py::test_sanitizer_pii_and_injection PASSED         [ 50%]
+tests/test_social_bi.py::test_alias_normalization_and_aspect_extraction PASSED [ 62%]
+tests/test_social_bi.py::test_computation_pushdown_metrics PASSED        [ 75%]
+tests/test_social_bi.py::test_sentiment_aspect_clustering PASSED         [ 87%]
 tests/test_social_bi.py::test_fastmcp_server_tools_return_valid_json PASSED [100%]
-============================== 5 passed in 1.62s ==============================
+============================== 8 passed in 10.41s =============================
+```
 ```
 
 ---

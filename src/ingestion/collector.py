@@ -1,0 +1,101 @@
+"""End-to-End Collector and Ingestion pipeline runner.
+Can be executed as CLI tool or called dynamically by FastMCP Agent tools.
+"""
+import argparse
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+from .cleaner import transform_raw_to_cleaned
+from .weibo_scraper import PublicSocialScraper
+
+DEFAULT_DATA_FILE = Path(__file__).resolve().parent.parent.parent / "data" / "sample_social_posts.json"
+
+def collect_and_ingest_posts(
+    keyword: str,
+    platform: str = "微博公开流",
+    limit: int = 10,
+    target_file: Optional[Path] = None,
+    append_mode: bool = True
+) -> Dict[str, Any]:
+    """Execute end-to-end ingestion pipeline: Scrape -> Clean HTML -> Filter Spam -> Sanitize PII -> Ingest."""
+    p_file = target_file or DEFAULT_DATA_FILE
+    scraper = PublicSocialScraper(platform_name=platform)
+    
+    # 1. Fetch raw posts
+    raw_posts = scraper.search(keyword=keyword, limit=limit)
+    
+    # 2. Clean and filter spam
+    cleaned_valid = []
+    spam_filtered = []
+    
+    for raw in raw_posts:
+        cleaned = transform_raw_to_cleaned(raw)
+        if cleaned.is_spam:
+            spam_filtered.append({
+                "post_id": cleaned.post_id,
+                "reason": cleaned.spam_reason,
+                "snippet": cleaned.raw_text[:50]
+            })
+        else:
+            cleaned_valid.append({
+                "post_id": cleaned.post_id,
+                "platform": cleaned.platform,
+                "publish_time": cleaned.publish_time,
+                "author_type": cleaned.author_type,
+                "raw_text": cleaned.raw_text,
+                "likes": cleaned.likes,
+                "collects": cleaned.collects,
+                "comments": cleaned.comments
+            })
+
+    # 3. Save to target data pool
+    if p_file.exists() and append_mode:
+        with open(p_file, "r", encoding="utf-8") as f:
+            try:
+                existing = json.load(f)
+            except Exception:
+                existing = []
+        # Deduplicate by post_id
+        existing_ids = {x.get("post_id") for x in existing}
+        new_added = [p for p in cleaned_valid if p["post_id"] not in existing_ids]
+        combined = existing + new_added
+    else:
+        combined = cleaned_valid
+        new_added = cleaned_valid
+        
+    p_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(p_file, "w", encoding="utf-8") as f:
+        json.dump(combined, f, ensure_ascii=False, indent=2)
+
+    return {
+        "target_keyword": keyword,
+        "platform": platform,
+        "scraped_count": len(raw_posts),
+        "spam_filtered_count": len(spam_filtered),
+        "spam_samples": spam_filtered[:3],
+        "ingested_count": len(new_added),
+        "total_pool_size": len(combined),
+        "target_file": str(p_file)
+    }
+
+def main():
+    parser = argparse.ArgumentParser(description="Social BI Agent Data Ingestion Pipeline")
+    parser.add_argument("--keyword", type=str, default="珀澜", help="Target keyword or brand to search")
+    parser.add_argument("--platform", type=str, default="微博公开流", help="Platform name")
+    parser.add_argument("--limit", type=int, default=10, help="Number of posts to fetch")
+    args = parser.parse_args()
+
+    print(f"🚀 [INIT] 启动社交媒体数据采集与清洗流水线...")
+    print(f"📡 [SCRAPE] 目标关键词: '{args.keyword}' | 来源: {args.platform} | 抓取条数: {args.limit}")
+    
+    result = collect_and_ingest_posts(keyword=args.keyword, platform=args.platform, limit=args.limit)
+    
+    print(f"✅ [CLEAN] 成功抓取: {result['scraped_count']} 条")
+    print(f"🛡️ [FILTER] 识别并过滤垃圾/水军广告: {result['spam_filtered_count']} 条")
+    if result["spam_samples"]:
+        for s in result["spam_samples"]:
+            print(f"   - 拦截 [{s['reason']}]: {s['snippet']}")
+    print(f"📦 [INGEST] 成功脱敏并入库有效数据: {result['ingested_count']} 条 (当前分析池总量: {result['total_pool_size']} 条)")
+
+if __name__ == "__main__":
+    main()

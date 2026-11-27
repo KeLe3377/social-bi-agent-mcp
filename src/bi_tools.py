@@ -176,3 +176,9 @@ def tool_search_social_posts(
         "total_matches": len(matched),
         "results": matched[:limit]
     }
+
+def tool_ingest_social_posts(keyword: str, platform: str = "微博公开流", limit: int = 5) -> Dict[str, Any]:
+    """MCP Tool: Trigger data ingestion pipeline to scrape, clean spam, and ingest fresh social posts."""
+    from .ingestion.collector import collect_and_ingest_posts
+    return collect_and_ingest_posts(keyword=keyword, platform=platform, limit=limit)
+
