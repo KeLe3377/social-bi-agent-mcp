@@ -159,12 +159,8 @@ class MediaCrawlerAdapter(BaseScraper):
     def _collect_jsonl_outputs(self, since_ts: float, limit: int) -> List[RawPost]:
         """Parse MediaCrawler JSONL output files (contents + comments) into RawPost list."""
         results: List[RawPost] = []
-        platform_dir = RAW_OUTPUT_DIR / self.platform_code / "jsonl"
-        if not platform_dir.exists():
-            return results
-
         jsonl_files = sorted(
-            [f for f in platform_dir.glob("*.jsonl") if f.stat().st_mtime >= since_ts],
+            [f for f in RAW_OUTPUT_DIR.rglob("*.jsonl") if f.stat().st_mtime >= since_ts],
             key=lambda p: p.stat().st_mtime,
             reverse=True,
         )
