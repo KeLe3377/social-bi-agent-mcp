@@ -2,7 +2,7 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![FastMCP](https://img.shields.io/badge/MCP-FastMCP-green.svg)](https://github.com/jlowin/fastmcp)
-[![Tests](https://img.shields.io/badge/Tests-8%20Passed-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-9%20Passed-brightgreen.svg)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-success.svg)](https://kele3377.github.io/social-bi-agent-mcp/)
 
@@ -31,8 +31,9 @@
 
 | 工具名称 | 输入参数 | 核心职责与防幻觉机制 |
 | :--- | :--- | :--- |
-| `ingest_social_posts` | `keyword, platform, limit` | **数据摄入流水线**：触发端到端社媒采集、HTML 脱壳、水军广告过滤与脱敏入库 |
-| `query_brand_metrics` | `brand_name: Optional[str]` | **确定性统计**：计算大盘声量份额(SOV%)、环比(MoM%)、GMV 与净好感度(NPS)，杜绝模型心算 |
+| `check_platform_status` | 无 | **登录态感知**：实时检查小红书(`xhs`)/抖音(`dy`)/微博(`wb`)的 Cookie 登录态及分析池样本数 |
+| `ingest_social_posts` | `keyword, platform, limit` | **MediaCrawler 采集流水线**：抓取真实舆情，自动过滤垃圾带货水军并脱敏入库（绝不注入假数据） |
+| `query_brand_metrics` | `brand_name: Optional[str]` | **确定性池内统计**：基于真实入库样本计算平台分布、正负向占比与净情绪分，杜绝模型心算 |
 | `extract_unstructured_entities` | `text: str` | **非结构化抽取**：识别品牌、标准化 SKU（别名消歧）与评价维度（功效/质地/包装等） |
 | `cluster_sentiment_aspects` | `brand_name, polarity` | **口碑槽点归因**：聚类负向差评与正向好评维度，输出真实评论证据片段 |
 | `search_social_posts` | `brand, keyword, aspect, limit` | **证据链检索**：支持按维度过滤原始贴文，严格字段投影防止上下文爆炸 |
@@ -70,25 +71,31 @@ tests/test_social_bi.py::test_fastmcp_server_tools_return_valid_json PASSED [100
 
 ---
 
-## 🚀 极速启动
+## 🚀 极速启动与 Agent MCP 接入
 
+### 1. 本地真机 Web 交互台（含扫码登录与 MediaCrawler 真实抓取）
 ```bash
-# 安装依赖
-pip install -r requirements.txt
+# 安装依赖（推荐使用 uv 极速安装）
+uv pip install -r requirements.txt
 
-# 启动 FastMCP 服务
-python -m src.server
+# 启动本地黑白层级 Agent 交互台（http://127.0.0.1:8765）
+python -m src.local_web
 ```
 
-在 Claude Desktop / Cursor / Windsurf 的 `.mcp.json` 中配置：
+### 2. 30 秒接入你的 Agent（Cursor / Claude Desktop / Windsurf / Antigravity）
+仓库根目录已内置标准 `.mcp.json` 与 `SKILL.md`。在任意支持 MCP 的客户端配置中加入以下片段即可直接调度 6 大工具：
 ```json
 {
   "mcpServers": {
     "social-bi-agent-mcp": {
       "command": "python",
       "args": ["-m", "src.server"],
-      "cwd": "/path/to/social-bi-agent-mcp"
+      "cwd": "E:/project/JDresume/social-bi-agent-mcp",
+      "env": {
+        "PYTHONPATH": "E:/project/JDresume/social-bi-agent-mcp"
+      }
     }
   }
 }
 ```
+*(若使用独立 Conda 环境，将 `command` 替换为你的解释器路径，如 `D:/conda_envs/Agent/python.exe` 即可。)*

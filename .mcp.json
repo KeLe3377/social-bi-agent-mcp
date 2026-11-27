@@ -3,7 +3,9 @@
     "social-bi-agent-mcp": {
       "command": "python",
       "args": ["-m", "src.server"],
-      "env": {}
+      "env": {
+        "PYTHONPATH": "."
+      }
     }
   }
 }
