@@ -234,6 +234,19 @@
       </div>
     </header>
 
+    <!-- Static Pages Notice (Hidden when running local_web.py) -->
+    <div id="staticNoticeBar" class="section-block" style="border: 1.5px solid var(--ink); background: var(--surface-alt);">
+      <div class="section-header">
+        <span>01 // 在线静态站点运行边界说明 (GitHub Pages Static Mode)</span>
+        <span>无后台浏览器抓取服务</span>
+      </div>
+      <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.6;">
+        <strong>说明：</strong>当前页面托管于 GitHub Pages 纯静态环境，<strong>不包含后端 Python 与无头浏览器抓取服务</strong>，因此无法在线直接启动 MediaCrawler 采集社媒数据。<br>
+        如需体验<strong>真实扫码登录、MediaCrawler 无头浏览器抓取与真机数据入库</strong>，请克隆仓库并在本地运行：
+        <code style="background:#fff; border:1px solid var(--border); padding:1px 6px; font-size:12px;">python -m src.local_web</code>
+      </div>
+    </div>
+
     <!-- STEP 01: Local Runtime & Cookie Auth (Only shown on local server) -->
     <div id="localControlBar" class="section-block" style="display:none;">
       <div class="section-header">
@@ -341,6 +354,7 @@
           if (data.backend === "local_python_playwright") {
             HAS_LOCAL_BACKEND = true;
             document.getElementById("envBadge").textContent = "本地真机后端 (MediaCrawler Ready)";
+            document.getElementById("staticNoticeBar").style.display = "none";
             document.getElementById("localControlBar").style.display = "block";
             document.getElementById("localPoolSize").textContent = data.pool_size;
             const c = data.cookies || {};
