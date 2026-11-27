@@ -73,15 +73,33 @@ def login_and_save_state(platform: str, timeout_sec: int = 90) -> Optional[Path]
         context.add_init_script(STEALTH_JS)
         page = context.new_page()
         page.goto(target_url, wait_until="domcontentloaded")
+        page.wait_for_timeout(1500)
+
+        # Record initial guest cookie so we don't falsely treat guest web_session as logged-in
+        init_cookies = {c["name"]: c["value"] for c in context.cookies()}
+        initial_auth_val = init_cookies.get(auth_key, "")
         print(f"🔑 请在打开的浏览器窗口中完成【{PLATFORM_DISPLAY[plat]}】扫码登录（最多等待 {timeout_sec} 秒）...")
 
         for _ in range(timeout_sec):
             try:
+                # 1. For Xiaohongshu: check if '我' profile link is visible OR web_session changed from guest value
+                if plat == "xhs":
+                    try:
+                        if page.is_visible("xpath=//a[contains(@href, '/user/profile/')]//span[text()='我']", timeout=300):
+                            logged_in = True
+                            context.storage_state(path=str(state_path))
+                            break
+                    except Exception:
+                        pass
+
+                # 2. Cookie change check
                 cookies = {c["name"]: c["value"] for c in context.cookies()}
-                if auth_key in cookies and cookies[auth_key]:
+                curr_val = cookies.get(auth_key, "")
+                if curr_val and curr_val != initial_auth_val:
                     logged_in = True
                     context.storage_state(path=str(state_path))
                     break
+
                 page.wait_for_timeout(1000)
             except Exception:
                 break
