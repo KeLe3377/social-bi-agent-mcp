@@ -191,7 +191,7 @@
         <p>面向企业经营管理与社媒商业洞察的 Agent 交互体验站（基于 FastMCP 协议与确定性算子下沉）</p>
       </div>
       <div class="badge-bar">
-        <span class="badge success">● FastMCP Ready</span>
+        <span class="badge success" id="envBadge">● FastMCP Ready</span>
         <span class="badge">反口算幻觉</span>
         <span class="badge">非结构化抽取</span>
         <a href="https://github.com/KeLe3377/social-bi-agent-mcp" target="_blank" style="text-decoration:none;">
@@ -199,6 +199,20 @@
         </a>
       </div>
     </header>
+
+    <!-- Local Backend Control Bar (Visible only when running local_web.py) -->
+    <div id="localControlBar" class="card" style="display:none; padding: 12px 18px; border-left: 4px solid #10b981; background: #071915; margin-bottom: 16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="font-size:13px; color:#6ee7b7;">
+          🖥️ <strong>已连接本地 Python 真机后端</strong> ｜ 分析池样本：<strong id="localPoolSize">--</strong> 条 ｜ Cookie 登录态：<span id="cookieStatusText">检测中...</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="triggerQrLogin('xhs')">🔑 扫码登录小红书</button>
+          <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="triggerQrLogin('douyin')">🔑 扫码登录抖音</button>
+          <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="triggerQrLogin('weibo')">🔑 扫码登录微博</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Configuration Card -->
     <div class="card">
@@ -293,7 +307,67 @@
       { standard_id: "SKU-OUYUN-001", standard_name: "欧韵高光紧致抗老面霜", brand: "欧韵", aliases: ["大红瓶", "紧致霜", "抗老面霜", "塑颜霜"], msrp_cny: 489 }
     ];
 
-    // Local Tool Mock Handlers
+    // Backend detection & unified tool execution
+    let HAS_LOCAL_BACKEND = false;
+
+    async function refreshLocalStatus() {
+      try {
+        const res = await fetch("/api/status");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.backend === "local_python_playwright") {
+            HAS_LOCAL_BACKEND = true;
+            document.getElementById("envBadge").textContent = "● 本地真机后端 (Playwright Live)";
+            document.getElementById("localControlBar").style.display = "block";
+            document.getElementById("localPoolSize").textContent = data.pool_size;
+            const c = data.cookies || {};
+            document.getElementById("cookieStatusText").textContent =
+              `小红书(${c.xhs ? "✓" : "未登录"}) · 抖音(${c.douyin ? "✓" : "未登录"}) · 微博(${c.weibo ? "✓" : "未登录"})`;
+          }
+        }
+      } catch (e) {
+        HAS_LOCAL_BACKEND = false;
+      }
+    }
+    refreshLocalStatus();
+
+    async function triggerQrLogin(plat) {
+      appendTerminal("🔑 启动有头浏览器扫码登录", `正在拉起 Chromium 窗口前往【${plat}】登录页，请在弹出的浏览器窗口中扫码登录（最多等待 60 秒）...`, "thought");
+      try {
+        const res = await fetch(`/api/login/${plat}`, { method: "POST" });
+        const data = await res.json();
+        appendTerminal("✅ 登录态已持久化", JSON.stringify(data, null, 2), "tool-result");
+        refreshLocalStatus();
+      } catch (e) {
+        appendTerminal("❌ 登录失败", e.message, "entry");
+      }
+    }
+
+    async function callBackendOrMock(fnName, fnArgs = {}) {
+      if (HAS_LOCAL_BACKEND) {
+        const res = await fetch(`/api/tool/${fnName}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ arguments: fnArgs })
+        });
+        if (!res.ok) {
+          throw new Error(`本地工具 ${fnName} 执行失败: ${res.status}`);
+        }
+        const data = await res.json();
+        if (fnName === "ingest_social_posts") {
+          refreshLocalStatus();
+        }
+        return data;
+      }
+
+      if (fnName === "query_brand_metrics") return local_query_brand_metrics(fnArgs.brand_name);
+      if (fnName === "cluster_sentiment_aspects") return local_cluster_aspects(fnArgs.brand_name, fnArgs.polarity);
+      if (fnName === "extract_unstructured_entities") return local_extract_entities(fnArgs.text);
+      if (fnName === "ingest_social_posts") return local_ingest_social_posts(fnArgs.keyword, fnArgs.platform, fnArgs.limit);
+      return {};
+    }
+
+    // Local Tool Mock Handlers (used when hosted statically on GitHub Pages)
     function local_ingest_social_posts(keyword, platform = "微博公开流", limit = 5) {
       return {
         target_keyword: keyword || "珀澜",
@@ -442,41 +516,41 @@
         appendTerminal("🔧 MCP Call → ingest_social_posts", JSON.stringify({ keyword: "珀澜", platform: "微博公开流", limit: 5 }, null, 2), "tool-call");
         await sleep(600);
 
-        const ingestRes = local_ingest_social_posts("珀澜", "微博公开流", 5);
+        const ingestRes = await callBackendOrMock("ingest_social_posts", { keyword: "珀澜", platform: "xhs", limit: 5 });
         appendTerminal("📦 MCP Result (ingest_social_posts)", JSON.stringify(ingestRes, null, 2), "tool-result");
         await sleep(800);
 
-        appendTerminal("🤔 Model Thought", "采集清洗完成！工具成功抓取 5 条原始帖，自动拦截了 1 条淘客引流垃圾广告，并将 4 条脱敏后的有效舆情入库。现在我基于扩充后的数据池，调用 query_brand_metrics 与 cluster_sentiment_aspects 完成经营诊断。", "thought");
+        appendTerminal("🤔 Model Thought", "采集清洗完成！工具成功抓取 5 条原始帖，自动拦截了垃圾广告并将脱敏后的有效舆情入库。现在我基于扩充后的数据池，调用 query_brand_metrics 与 cluster_sentiment_aspects 完成经营诊断。", "thought");
         await sleep(700);
       } else {
         appendTerminal("🤔 Model Thought", "正在分析商业分析意图。用户需要交叉比对大盘声量份额与真实口碑数据。为避免大模型自主口算引发百分比幻觉，第一步调用后端确定的指标查询工具 query_brand_metrics({ brand_name: null }) 获取全量基线。", "thought");
         await sleep(700);
       }
 
-      appendTerminal("🔧 MCP Call → query_brand_metrics", JSON.stringify({ brand_name: "珀澜,欧韵" }, null, 2), "tool-call");
+      appendTerminal("🔧 MCP Call → query_brand_metrics", JSON.stringify({ brand_name: null }, null, 2), "tool-call");
       await sleep(600);
 
-      const metricsResult = local_query_brand_metrics();
+      const metricsResult = await callBackendOrMock("query_brand_metrics", {});
       appendTerminal("📦 MCP Result", JSON.stringify(metricsResult, null, 2), "tool-result");
       await sleep(800);
 
-      appendTerminal("🤔 Model Thought", "基线数据显示：珀澜虽然声量份额(30.0%)低于欧韵(40.0%)，但珀澜净好感度(68.5)远高于欧韵(46.2)，且珀澜 GMV 保持环比 +10.66% 增长，欧韵则环比负增长 -6.15%。下一步调用 cluster_sentiment_aspects({ brand_name: '欧韵', polarity: 'NEGATIVE' }) 诊断竞品为什么出现负增长与差评反噬。", "thought");
+      appendTerminal("🤔 Model Thought", "基线数据显示：珀澜虽然声量份额(30.0%)低于欧韵(40.0%)，但珀澜净好感度远高于欧韵，且珀澜 GMV 保持环比增长，欧韵则环比负增长。下一步调用 cluster_sentiment_aspects({ brand_name: '欧韵', polarity: 'NEGATIVE' }) 诊断竞品为什么出现负增长与差评反噬。", "thought");
       await sleep(700);
 
       appendTerminal("🔧 MCP Call → cluster_sentiment_aspects", JSON.stringify({ brand_name: "欧韵", polarity: "NEGATIVE" }, null, 2), "tool-call");
       await sleep(600);
 
-      const ouyunComplaints = local_cluster_aspects("欧韵", "NEGATIVE");
+      const ouyunComplaints = await callBackendOrMock("cluster_sentiment_aspects", { brand_name: "欧韵", polarity: "NEGATIVE" });
       appendTerminal("📦 MCP Result", JSON.stringify(ouyunComplaints, null, 2), "tool-result");
       await sleep(800);
 
-      appendTerminal("🤔 Model Thought", "欧韵的核心差评主要集中在'质地搓泥/油皮闷痘(46.2%)'与'售后客服拖延不处理(35.8%)'。现在需要检查珀澜自身是否存在短板，继续调用 cluster_sentiment_aspects({ brand_name: '珀澜', polarity: 'NEGATIVE' })。", "thought");
+      appendTerminal("🤔 Model Thought", "欧韵的核心差评主要集中在'质地搓泥/油皮闷痘'与'售后客服拖延不处理'。现在需要检查珀澜自身是否存在短板，继续调用 cluster_sentiment_aspects({ brand_name: '珀澜', polarity: 'NEGATIVE' })。", "thought");
       await sleep(600);
 
       appendTerminal("🔧 MCP Call → cluster_sentiment_aspects", JSON.stringify({ brand_name: "珀澜", polarity: "NEGATIVE" }, null, 2), "tool-call");
       await sleep(500);
 
-      const polanComplaints = local_cluster_aspects("珀澜", "NEGATIVE");
+      const polanComplaints = await callBackendOrMock("cluster_sentiment_aspects", { brand_name: "珀澜", polarity: "NEGATIVE" });
       appendTerminal("📦 MCP Result", JSON.stringify(polanComplaints, null, 2), "tool-result");
       await sleep(800);
 
@@ -603,17 +677,8 @@
 
               appendTerminal(`🔧 MCP Call → ${fnName}`, JSON.stringify(fnArgs, null, 2), "tool-call");
 
-              // Execute local tool logic
-              let toolRes = {};
-              if (fnName === "query_brand_metrics") {
-                toolRes = local_query_brand_metrics(fnArgs.brand_name);
-              } else if (fnName === "cluster_sentiment_aspects") {
-                toolRes = local_cluster_aspects(fnArgs.brand_name, fnArgs.polarity);
-              } else if (fnName === "extract_unstructured_entities") {
-                toolRes = local_extract_entities(fnArgs.text);
-              } else if (fnName === "ingest_social_posts") {
-                toolRes = local_ingest_social_posts(fnArgs.keyword, fnArgs.platform, fnArgs.limit);
-              }
+              // Execute local backend tool or static mock
+              let toolRes = await callBackendOrMock(fnName, fnArgs);
 
               appendTerminal(`📦 MCP Result (${fnName})`, JSON.stringify(toolRes, null, 2), "tool-result");
 
