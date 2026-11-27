@@ -50,10 +50,12 @@ def test_collector_pipeline_and_mcp_tool(tmp_path):
     )
     assert result["scraped_count"] == 5
     assert result["ingested_count"] > 0
+    assert result["scrape_mode"] in ("playwright_live", "fallback_simulation")
     assert temp_target.exists()
 
     # Test FastMCP tool invocation
-    mcp_res = ingest_social_posts("珀澜", limit=2)
+    mcp_res = ingest_social_posts("珀澜", platform="xhs", limit=2)
     data = json.loads(mcp_res)
     assert "scraped_count" in data
     assert data["scraped_count"] == 2
+    assert data["platform"] == "小红书"

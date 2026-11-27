@@ -20,7 +20,7 @@
 4. **海量长文本导致的上下文爆炸**：直接将上万条原始评论无序灌入 Prompt，导致 Context 溢出与注意力崩溃。
 
 **`social-bi-agent-mcp`** 是一个专为企业经营管理与社媒商业智能设计的全链路 Agent 系统：
-- **端到端采集与 ETL 流水线 (`src/ingestion`)**：支持多渠道公开社交媒体数据摄入，自动剥离 HTML、基于规则库过滤黑产水军广告，并执行手机号/私信 PII 脱敏。
+- **端到端采集与 ETL 流水线 (`src/ingestion`)**：借鉴 `MediaCrawler` 架构，采用 **Playwright 无头浏览器（反检测 + 网络响应拦截 + Cookie 持久化）**支持 **小红书 / 抖音 / 微博** 多平台数据摄入，自动剥离 HTML、过滤黑产水军广告，并执行手机号/私信 PII 脱敏。
 - **确定性算子下沉（Computation Pushdown）**：所有指标（SOV、MoM、净情绪分）由底层 Python 算子精准计算，彻底绝杜绝模型数值幻觉。
 - **实体抽取与别名消歧（Entity Disambiguation）**：建立标准品类目录与同义词库，自动将“小绿瓶”归一化为“珀澜清爽修护精华液”。
 - **细粒度槽点归因与证据链可追溯**：按“功效/质地/包装/服务/价格”多维聚类，输出量化占比并附带真实评论证据。
@@ -39,17 +39,14 @@
 
 ---
 
-## 📡 命令行一键采集清洗 (CLI Ingestion)
+## 📡 命令行采集与扫码登录 (CLI Ingestion)
 
 ```bash
-# 抓取指定品牌讨论，自动完成去噪、水军过滤、敏感脱敏并更新至分析池
-$ python -m src.ingestion.collector --keyword "珀澜" --limit 10
+# 1. 首次使用可启动有头浏览器扫码保存平台登录态 Cookie（支持 xhs / douyin / weibo）
+python -m src.ingestion.collector --login xhs
 
-🚀 [INIT] 启动社交媒体数据采集与清洗流水线...
-📡 [SCRAPE] 目标关键词: '珀澜' | 来源: 微博公开流 | 抓取条数: 10
-✅ [CLEAN] 成功抓取: 10 条
-🛡️ [FILTER] 识别并过滤垃圾/水军广告: 2 条 (拦截 [淘客导流推广] / [引流私信])
-📦 [INGEST] 成功脱敏并入库有效数据: 8 条 (当前分析池总量: 16 条)
+# 2. 使用 Playwright 无头浏览器抓取指定平台讨论，自动去噪、过滤水军、脱敏并入库
+python -m src.ingestion.collector --keyword "珀澜" --platform xhs --limit 10
 ```
 
 ---
