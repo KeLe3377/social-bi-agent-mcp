@@ -75,7 +75,13 @@ def execute_tool(tool_name: str, req: ToolRequest):
 @app.post("/api/login/{platform}")
 def trigger_login(platform: str):
     plat = normalize_platform(platform)
-    saved_path = login_and_save_state(plat, timeout_sec=60)
+    saved_path = login_and_save_state(plat, timeout_sec=90)
+    if not saved_path:
+        return {
+            "status": "not_logged_in",
+            "platform": plat,
+            "message": "未检测到真实登录态 Cookie（请确认已在弹出的浏览器窗口中完成扫码，且服务需在本地桌面终端启动）"
+        }
     return {"status": "ok", "platform": plat, "cookie_file": str(saved_path)}
 
 def main():

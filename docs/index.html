@@ -331,15 +331,27 @@
     }
     refreshLocalStatus();
 
+    let isLoggingIn = false;
     async function triggerQrLogin(plat) {
-      appendTerminal("🔑 启动有头浏览器扫码登录", `正在拉起 Chromium 窗口前往【${plat}】登录页，请在弹出的浏览器窗口中扫码登录（最多等待 60 秒）...`, "thought");
+      if (isLoggingIn) {
+        alert("正在等待扫码登录中，请勿重复点击！");
+        return;
+      }
+      isLoggingIn = true;
+      appendTerminal("🔑 启动有头浏览器扫码登录", `正在拉起 Chromium 窗口前往【${plat}】登录页，请在弹出的浏览器窗口中扫码登录（检测到登录即自动保存）...`, "thought");
       try {
         const res = await fetch(`/api/login/${plat}`, { method: "POST" });
         const data = await res.json();
-        appendTerminal("✅ 登录态已持久化", JSON.stringify(data, null, 2), "tool-result");
+        if (data.status === "ok") {
+          appendTerminal("✅ 真实登录态已持久化", JSON.stringify(data, null, 2), "tool-result");
+        } else {
+          appendTerminal("⚠️ 未完成登录", JSON.stringify(data, null, 2), "entry");
+        }
         refreshLocalStatus();
       } catch (e) {
         appendTerminal("❌ 登录失败", e.message, "entry");
+      } finally {
+        isLoggingIn = false;
       }
     }
 

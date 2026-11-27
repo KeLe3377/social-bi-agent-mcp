@@ -47,15 +47,23 @@ def normalize_platform(platform: str) -> str:
     key = (platform or "xhs").strip().lower()
     return PLATFORM_ALIASES.get(key, "xhs")
 
-def login_and_save_state(platform: str, timeout_sec: int = 90) -> Path:
-    """Launch headful Chromium for manual QR login and persist storage_state JSON."""
+AUTH_COOKIE_KEYS = {
+    "xhs": "web_session",
+    "douyin": "sessionid",
+    "weibo": "SUB",
+}
+
+def login_and_save_state(platform: str, timeout_sec: int = 90) -> Optional[Path]:
+    """Launch headful Chromium for manual QR login, poll for real auth cookie, and persist storage_state JSON."""
     from playwright.sync_api import sync_playwright
 
     plat = normalize_platform(platform)
     COOKIE_DIR.mkdir(parents=True, exist_ok=True)
     state_path = COOKIE_DIR / f"{plat}_state.json"
     target_url = PLATFORM_URLS[plat]
+    auth_key = AUTH_COOKIE_KEYS[plat]
 
+    logged_in = False
     with sync_playwright() as p:
         browser = p.chromium.launch(
             headless=False,
@@ -66,14 +74,24 @@ def login_and_save_state(platform: str, timeout_sec: int = 90) -> Path:
         page = context.new_page()
         page.goto(target_url, wait_until="domcontentloaded")
         print(f"🔑 请在打开的浏览器窗口中完成【{PLATFORM_DISPLAY[plat]}】扫码登录（最多等待 {timeout_sec} 秒）...")
-        print("   登录成功后，关闭页面或等待倒计时自动保存登录态。")
+
+        for _ in range(timeout_sec):
+            try:
+                cookies = {c["name"]: c["value"] for c in context.cookies()}
+                if auth_key in cookies and cookies[auth_key]:
+                    logged_in = True
+                    context.storage_state(path=str(state_path))
+                    break
+                page.wait_for_timeout(1000)
+            except Exception:
+                break
+
         try:
-            page.wait_for_timeout(timeout_sec * 1000)
+            browser.close()
         except Exception:
             pass
-        context.storage_state(path=str(state_path))
-        browser.close()
-    return state_path
+
+    return state_path if logged_in else None
 
 
 class PlaywrightSocialCrawler(BaseScraper):
