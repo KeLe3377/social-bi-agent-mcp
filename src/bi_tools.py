@@ -181,8 +181,25 @@ def tool_search_social_posts(
         "results": matched[:limit]
     }
 
-def tool_ingest_social_posts(keyword: str, platform: str = "微博公开流", limit: int = 5) -> Dict[str, Any]:
+def tool_ingest_social_posts(keyword: str, platform: str = "xhs", limit: int = 5) -> Dict[str, Any]:
     """MCP Tool: Trigger data ingestion pipeline to scrape, clean spam, and ingest fresh social posts."""
     from .ingestion.collector import collect_and_ingest_posts
     return collect_and_ingest_posts(keyword=keyword, platform=platform, limit=limit)
+
+def tool_check_platform_status() -> Dict[str, Any]:
+    """MCP Tool: Check which social platforms have valid saved login cookies and current pool size."""
+    from .ingestion.mediacrawler_adapter import COOKIE_DIR, COOKIE_FILE_MAP, PLATFORM_DISPLAY, load_cookie_string
+    posts = load_social_posts()
+    auth_status = {}
+    for code, fname in COOKIE_FILE_MAP.items():
+        cookie_str = load_cookie_string(code)
+        auth_status[code] = {
+            "platform_name": PLATFORM_DISPLAY.get(code, code),
+            "logged_in": bool(cookie_str),
+            "cookie_file_exists": (COOKIE_DIR / fname).exists(),
+        }
+    return {
+        "pool_size": len(posts),
+        "platforms": auth_status,
+    }
 

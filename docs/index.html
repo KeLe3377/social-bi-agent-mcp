@@ -497,6 +497,14 @@
         {
           type: "function",
           function: {
+            name: "check_platform_status",
+            description: "检查小红书(xhs)、抖音(dy)、微博(wb)的本地Cookie登录状态，以及当前分析池的真实样本数。",
+            parameters: { type: "object", properties: {} }
+          }
+        },
+        {
+          type: "function",
+          function: {
             name: "ingest_social_posts",
             description: "调用 MediaCrawler 真实引擎抓取指定平台与关键词的最新讨论，清洗广告并脱敏入库。",
             parameters: {
@@ -567,7 +575,7 @@
       const messages = [
         {
           role: "system",
-          content: "你是一个严格基于真实工具数据的社媒商业洞察 Agent。没有任何预设大盘数据。如果分析池为空或样本不足，请自主调用 ingest_social_posts 采集真实数据；如果工具返回 0 条或失败，请如实向用户汇报工具返回的错误日志，严禁编造数据。"
+          content: "你是一个严格基于真实工具数据的社媒商业洞察 Agent。没有任何预设大盘数据。在采集前或被问及登录状态时，请先调用 check_platform_status 察觉各平台（xhs/dy/wb）的真实登录态；优先选择已登录平台调用 ingest_social_posts 采集真实数据；如果工具返回 0 条或失败，请如实向用户汇报错误日志，严禁编造数据。"
         },
         { role: "user", content: prompt }
       ];

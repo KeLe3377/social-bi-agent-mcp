@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from .bi_tools import (
     load_social_posts,
+    tool_check_platform_status,
     tool_cluster_sentiment_aspects,
     tool_extract_entities,
     tool_ingest_social_posts,
@@ -63,12 +64,14 @@ def execute_tool(tool_name: str, req: ToolRequest):
             limit=int(args.get("limit", 5))
         )
     elif tool_name == "ingest_social_posts":
-        # Runs real Playwright headless Chromium + cleaner + sanitizer
+        # Runs real MediaCrawler + cleaner + sanitizer
         return tool_ingest_social_posts(
             keyword=args.get("keyword", "珀澜"),
             platform=args.get("platform", "xhs"),
             limit=int(args.get("limit", 5))
         )
+    elif tool_name == "check_platform_status":
+        return tool_check_platform_status()
     else:
         raise HTTPException(status_code=404, detail=f"Unknown tool: {tool_name}")
 
