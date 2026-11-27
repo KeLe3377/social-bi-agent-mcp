@@ -1,0 +1,29 @@
+[
+  {
+    "standard_id": "SKU-POLAN-001",
+    "standard_name": "珀澜清爽修护精华液",
+    "brand": "珀澜",
+    "category": "面部精华",
+    "aliases": ["小绿瓶", "修护精华", "清爽精华", "绿宝瓶平替", "珀澜精华"],
+    "msrp_cny": 299,
+    "target_audience": "油敏肌 / 换季泛红修护"
+  },
+  {
+    "standard_id": "SKU-POLAN-002",
+    "standard_name": "珀澜氨基酸温和洁面乳",
+    "brand": "珀澜",
+    "category": "洁面乳",
+    "aliases": ["白管洁面", "温和洗面奶", "氨基酸洁面", "珀澜洗面奶"],
+    "msrp_cny": 119,
+    "target_audience": "全肤质日常温和清洁"
+  },
+  {
+    "standard_id": "SKU-OUYUN-001",
+    "standard_name": "欧韵高光紧致抗老面霜",
+    "brand": "欧韵",
+    "category": "面霜",
+    "aliases": ["大红瓶", "紧致霜", "抗老面霜", "塑颜霜", "欧韵面霜"],
+    "msrp_cny": 489,
+    "target_audience": "熟龄肌抗衰紧致"
+  }
+]

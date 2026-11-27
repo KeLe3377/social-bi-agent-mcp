@@ -1,0 +1,43 @@
+{
+  "category_name": "面部护肤大盘",
+  "period": "2026-10",
+  "total_category_mentions": 120000,
+  "brands": [
+    {
+      "brand_name": "珀澜",
+      "mentions": 36000,
+      "prev_mentions": 30000,
+      "engagements": 450000,
+      "positive_mentions": 28260,
+      "negative_mentions": 3600,
+      "neutral_mentions": 4140,
+      "gmv_wan_cny": 420.5,
+      "prev_gmv_wan_cny": 380.0,
+      "avg_discount_rate": 0.85
+    },
+    {
+      "brand_name": "欧韵",
+      "mentions": 48000,
+      "prev_mentions": 52000,
+      "engagements": 580000,
+      "positive_mentions": 30816,
+      "negative_mentions": 8640,
+      "neutral_mentions": 8544,
+      "gmv_wan_cny": 610.0,
+      "prev_gmv_wan_cny": 650.0,
+      "avg_discount_rate": 0.78
+    },
+    {
+      "brand_name": "其他小众品牌",
+      "mentions": 36000,
+      "prev_mentions": 38000,
+      "engagements": 220000,
+      "positive_mentions": 21600,
+      "negative_mentions": 7200,
+      "neutral_mentions": 7200,
+      "gmv_wan_cny": 320.0,
+      "prev_gmv_wan_cny": 340.0,
+      "avg_discount_rate": 0.90
+    }
+  ]
+}

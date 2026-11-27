@@ -1,0 +1,43 @@
+"""FastMCP Server Entry for Social BI Agent.
+Exposes 4 read-only business intelligence and unstructured entity extraction tools.
+"""
+from __future__ import annotations
+import json
+from typing import Optional
+from fastmcp import FastMCP
+from .bi_tools import (
+    tool_extract_entities,
+    tool_query_brand_metrics,
+    tool_cluster_sentiment_aspects,
+    tool_search_social_posts
+)
+
+mcp = FastMCP("social-bi-agent-mcp")
+
+@mcp.tool()
+def extract_unstructured_entities(text: str) -> str:
+    """从非结构化社媒笔记/评论中抽取品牌、标准化SKU（实体归一化消歧）、情感极性及评价维度（功效/质地/包装/服务/价格）。"""
+    return json.dumps(tool_extract_entities(text), ensure_ascii=False, indent=2)
+
+@mcp.tool()
+def query_brand_metrics(brand_name: Optional[str] = None) -> str:
+    """确定性统计品牌经营数据：声量份额(SOV)、环比增长率(MoM)、净情绪分(NPS)与GMV，严禁模型口算。"""
+    return json.dumps(tool_query_brand_metrics(brand_name), ensure_ascii=False, indent=2)
+
+@mcp.tool()
+def cluster_sentiment_aspects(brand_name: Optional[str] = None, polarity: Optional[str] = None) -> str:
+    """聚类归因社媒口碑槽点/好评维度（如包装反人类、搓泥、客服态度），输出占比与真实证据引用。"""
+    return json.dumps(tool_cluster_sentiment_aspects(brand_name, polarity), ensure_ascii=False, indent=2)
+
+@mcp.tool()
+def search_social_posts(
+    brand: Optional[str] = None,
+    keyword: Optional[str] = None,
+    aspect: Optional[str] = None,
+    limit: int = 5
+) -> str:
+    """按品牌/关键词/维度检索原始社媒真实评论，带自动脱敏与字段裁剪，防止上下文爆炸。"""
+    return json.dumps(tool_search_social_posts(brand, keyword, aspect, limit), ensure_ascii=False, indent=2)
+
+if __name__ == "__main__":
+    mcp.run()
